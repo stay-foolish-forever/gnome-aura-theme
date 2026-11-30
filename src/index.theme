@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Aura
+Comment=Unofficial Aura color scheme for GNOME
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Aura

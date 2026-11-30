@@ -1,0 +1,11 @@
+dist/
+release/
+*-temp.scss
+*.tar.xz
+
+src/main/gnome-shell/gnome-shell.css
+src/main/gtk-3.0/gtk.css
+src/main/gtk-4.0/gtk.css
+src/main/libadwaita/libadwaita.css
+
+.DS_Store

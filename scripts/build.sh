@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+DIST_DIR="$ROOT_DIR/dist"
+THEME_DIR="$DIST_DIR/Aura"
+
+copy_assets() {
+    local source_dir="$1"
+    local target_dir="$2"
+
+    [[ -d "$source_dir" ]] || return 0
+    mkdir -p "$target_dir"
+    cp -a "$source_dir/." "$target_dir/"
+}
+
+rm -rf -- "$THEME_DIR" "$DIST_DIR/libadwaita"
+mkdir -p "$THEME_DIR/gnome-shell" "$THEME_DIR/gtk-3.0" "$THEME_DIR/gtk-4.0" "$DIST_DIR/libadwaita"
+
+cp "$ROOT_DIR/src/main/gnome-shell/gnome-shell.css" "$THEME_DIR/gnome-shell/gnome-shell.css"
+cp "$ROOT_DIR/src/main/gtk-3.0/gtk.css" "$THEME_DIR/gtk-3.0/gtk.css"
+cp "$ROOT_DIR/src/main/gtk-4.0/gtk.css" "$THEME_DIR/gtk-4.0/gtk.css"
+cp "$ROOT_DIR/src/main/libadwaita/gtk.css" "$DIST_DIR/libadwaita/gtk.css"
+
+copy_assets "$ROOT_DIR/src/main/gnome-shell/assets" "$THEME_DIR/gnome-shell/assets"
+copy_assets "$ROOT_DIR/src/main/gtk-3.0/assets" "$THEME_DIR/gtk-3.0/assets"
+copy_assets "$ROOT_DIR/src/main/gtk-4.0/assets" "$THEME_DIR/gtk-4.0/assets"
+cp "$ROOT_DIR/src/index.theme" "$THEME_DIR/index.theme"
+cp "$ROOT_DIR/src/COPYRIGHT.Yaru" "$THEME_DIR/COPYRIGHT.Yaru"
+
+printf 'Built %s\n' "$THEME_DIR"
+printf 'Built %s\n' "$DIST_DIR/libadwaita/gtk.css"
