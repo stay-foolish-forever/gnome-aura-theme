@@ -4,6 +4,8 @@ set -euo pipefail
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/gnome-aura-theme"
 THEME_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/themes/Aura"
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-4.0"
+KVANTUM_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/Kvantum"
+DECORATION_PLUGIN_TARGET="${AURA_QT_PLUGIN_DIR:-$HOME/.local/lib/qt6/plugins}/wayland-decoration-client/libaura.so"
 USER_THEME_UUID='user-theme@gnome-shell-extensions.gcampax.github.com'
 
 if [[ $# -gt 1 || ( $# -eq 1 && "$1" != '--check' ) ]]; then
@@ -19,6 +21,9 @@ fi
 had_theme=0
 had_libadwaita_css=0
 had_libadwaita_assets=0
+had_kvantum_theme=-1
+had_kvantum_config=-1
+had_decoration_plugin=-1
 user_theme_enabled=0
 while IFS= read -r line; do
     key=${line%%=*}
@@ -27,6 +32,9 @@ while IFS= read -r line; do
         had_theme) had_theme="$value" ;;
         had_libadwaita_css) had_libadwaita_css="$value" ;;
         had_libadwaita_assets) had_libadwaita_assets="$value" ;;
+        had_kvantum_theme) had_kvantum_theme="$value" ;;
+        had_kvantum_config) had_kvantum_config="$value" ;;
+        had_decoration_plugin) had_decoration_plugin="$value" ;;
         user_theme_enabled) user_theme_enabled="$value" ;;
     esac
 done < "$STATE_DIR/files.conf"
@@ -42,6 +50,18 @@ if [[ $# -eq 1 ]]; then
     fi
     if [[ "$had_libadwaita_assets" == '1' && ! -d "$STATE_DIR/gtk-4.0/aura-assets" ]]; then
         printf 'Error: previous libadwaita assets are missing from the snapshot.\n' >&2
+        exit 1
+    fi
+    if [[ "$had_kvantum_theme" == '1' && ! -d "$STATE_DIR/Kvantum/Aura" ]]; then
+        printf 'Error: previous Kvantum theme is missing from the snapshot.\n' >&2
+        exit 1
+    fi
+    if [[ "$had_kvantum_config" == '1' && ! -f "$STATE_DIR/Kvantum/kvantum.kvconfig" ]]; then
+        printf 'Error: previous Kvantum configuration is missing from the snapshot.\n' >&2
+        exit 1
+    fi
+    if [[ "$had_decoration_plugin" == '1' && ! -f "$STATE_DIR/QAuraDecorations/libaura.so" ]]; then
+        printf 'Error: previous Aura Wayland decoration plugin is missing from the snapshot.\n' >&2
         exit 1
     fi
     printf 'Rollback snapshot is complete: %s\n' "$STATE_DIR"
@@ -93,6 +113,38 @@ fi
 rm -rf -- "$CONFIG_DIR/aura-assets"
 if [[ "$had_libadwaita_assets" == '1' ]]; then
     cp -a "$STATE_DIR/gtk-4.0/aura-assets" "$CONFIG_DIR/aura-assets"
+fi
+
+if [[ "$had_kvantum_theme" != '-1' ]]; then
+    rm -rf -- "$KVANTUM_DIR/Aura"
+    if [[ "$had_kvantum_theme" == '1' ]]; then
+        mkdir -p "$KVANTUM_DIR"
+        cp -a "$STATE_DIR/Kvantum/Aura" "$KVANTUM_DIR/Aura"
+    fi
+fi
+
+if [[ "$had_kvantum_config" != '-1' ]]; then
+    if [[ "$had_kvantum_config" == '1' ]]; then
+        mkdir -p "$KVANTUM_DIR"
+        cp -a "$STATE_DIR/Kvantum/kvantum.kvconfig" "$KVANTUM_DIR/kvantum.kvconfig"
+    else
+        rm -f -- "$KVANTUM_DIR/kvantum.kvconfig"
+    fi
+fi
+
+if [[ "$had_decoration_plugin" != '-1' ]]; then
+    rm -f -- "$DECORATION_PLUGIN_TARGET"
+    if [[ "$had_decoration_plugin" == '1' ]]; then
+        mkdir -p "$(dirname -- "$DECORATION_PLUGIN_TARGET")"
+        cp -a "$STATE_DIR/QAuraDecorations/libaura.so" "$DECORATION_PLUGIN_TARGET"
+    fi
+fi
+
+if [[ "$had_kvantum_theme" == '-1' || "$had_kvantum_config" == '-1' ]]; then
+    printf 'Skipped Kvantum restoration because the older snapshot has no Kvantum state.\n'
+fi
+if [[ "$had_decoration_plugin" == '-1' ]]; then
+    printf 'Skipped Wayland decoration restoration because the older snapshot has no plugin state.\n'
 fi
 
 rm -rf -- "$STATE_DIR"

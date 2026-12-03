@@ -7,19 +7,41 @@ TARGET_DIR="$THEMES_DIR/Aura"
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-4.0"
 LIBADWAITA_TARGET="$CONFIG_DIR/gtk.css"
 LIBADWAITA_ASSETS_TARGET="$CONFIG_DIR/aura-assets"
+KVANTUM_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/Kvantum"
+KVANTUM_TARGET="$KVANTUM_DIR/Aura"
+DECORATION_PLUGIN_DIR="${AURA_QT_PLUGIN_DIR:-$HOME/.local/lib/qt6/plugins}/wayland-decoration-client"
+DECORATION_PLUGIN_TARGET="$DECORATION_PLUGIN_DIR/libaura.so"
+with_libadwaita=0
+with_kvantum=0
 
-if [[ $# -gt 1 || ( $# -eq 1 && "$1" != '--libadwaita' ) ]]; then
-    printf 'Usage: %s [--libadwaita]\n' "$0" >&2
-    exit 2
-fi
+for arg in "$@"; do
+    case "$arg" in
+        --libadwaita) with_libadwaita=1 ;;
+        --kvantum) with_kvantum=1 ;;
+        *)
+            printf 'Usage: %s [--libadwaita] [--kvantum]\n' "$0" >&2
+            exit 2
+            ;;
+    esac
+done
 
 if [[ ! -f "$ROOT_DIR/dist/Aura/index.theme" ]]; then
     printf 'Error: build output is missing. Run scripts/build.sh first.\n' >&2
     exit 1
 fi
 
-if [[ $# -eq 1 && ! -f "$ROOT_DIR/dist/libadwaita/gtk.css" ]]; then
+if [[ "$with_libadwaita" == '1' && ! -f "$ROOT_DIR/dist/libadwaita/gtk.css" ]]; then
     printf 'Error: libadwaita build output is missing. Run scripts/build.sh first.\n' >&2
+    exit 1
+fi
+
+if [[ "$with_kvantum" == '1' && ( ! -f "$ROOT_DIR/dist/Kvantum/Aura/Aura.kvconfig" || ! -f "$ROOT_DIR/dist/Kvantum/Aura/Aura.svg" ) ]]; then
+    printf 'Error: Kvantum build output is missing. Run scripts/build.sh first.\n' >&2
+    exit 1
+fi
+
+if [[ "$with_kvantum" == '1' && ! -f "$ROOT_DIR/dist/QAuraDecorations/wayland-decoration-client/libaura.so" ]]; then
+    printf 'Error: Aura Wayland decoration build output is missing. Run scripts/build-decorations.sh first.\n' >&2
     exit 1
 fi
 
@@ -30,12 +52,27 @@ mkdir -p "$TARGET_DIR"
 cp -a "$ROOT_DIR/dist/Aura/." "$TARGET_DIR/"
 printf 'Installed %s\n' "$TARGET_DIR"
 
-if [[ $# -eq 1 ]]; then
+if [[ "$with_libadwaita" == '1' ]]; then
     mkdir -p "$CONFIG_DIR"
     cp -a "$ROOT_DIR/dist/libadwaita/gtk.css" "$LIBADWAITA_TARGET"
     rm -rf -- "$LIBADWAITA_ASSETS_TARGET"
     printf 'Installed %s\n' "$LIBADWAITA_TARGET"
 fi
 
-printf 'Run scripts/apply.sh to select Aura for GTK and GNOME Shell.\n'
+if [[ "$with_kvantum" == '1' ]]; then
+    rm -rf -- "$KVANTUM_TARGET"
+    mkdir -p "$KVANTUM_TARGET"
+    cp -a "$ROOT_DIR/dist/Kvantum/Aura/." "$KVANTUM_TARGET/"
+    printf 'Installed %s\n' "$KVANTUM_TARGET"
+
+    mkdir -p "$DECORATION_PLUGIN_DIR"
+    cp -a "$ROOT_DIR/dist/QAuraDecorations/wayland-decoration-client/libaura.so" "$DECORATION_PLUGIN_TARGET"
+    printf 'Installed %s\n' "$DECORATION_PLUGIN_TARGET"
+fi
+
+if [[ "$with_kvantum" == '1' ]]; then
+    printf 'Run scripts/apply.sh --kvantum to select Aura for GTK, GNOME Shell, and Kvantum.\n'
+else
+    printf 'Run scripts/apply.sh to select Aura for GTK and GNOME Shell.\n'
+fi
 printf 'Run scripts/rollback.sh to restore the pre-installation state.\n'

@@ -4,9 +4,47 @@ set -euo pipefail
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/gnome-aura-theme"
 THEME_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/themes/Aura"
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-4.0"
+KVANTUM_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/Kvantum"
+DECORATION_PLUGIN_TARGET="${AURA_QT_PLUGIN_DIR:-$HOME/.local/lib/qt6/plugins}/wayland-decoration-client/libaura.so"
 USER_THEME_UUID='user-theme@gnome-shell-extensions.gcampax.github.com'
 
+snapshot_kvantum() {
+    if ! grep -q '^had_kvantum_theme=' "$STATE_DIR/files.conf"; then
+        if [[ -d "$KVANTUM_DIR/Aura" ]]; then
+            mkdir -p "$STATE_DIR/Kvantum"
+            cp -a "$KVANTUM_DIR/Aura" "$STATE_DIR/Kvantum/Aura"
+            printf 'had_kvantum_theme=1\n' >> "$STATE_DIR/files.conf"
+        else
+            printf 'had_kvantum_theme=0\n' >> "$STATE_DIR/files.conf"
+        fi
+    fi
+
+    if ! grep -q '^had_kvantum_config=' "$STATE_DIR/files.conf"; then
+        if [[ -e "$KVANTUM_DIR/kvantum.kvconfig" || -L "$KVANTUM_DIR/kvantum.kvconfig" ]]; then
+            mkdir -p "$STATE_DIR/Kvantum"
+            cp -a "$KVANTUM_DIR/kvantum.kvconfig" "$STATE_DIR/Kvantum/kvantum.kvconfig"
+            printf 'had_kvantum_config=1\n' >> "$STATE_DIR/files.conf"
+        else
+            printf 'had_kvantum_config=0\n' >> "$STATE_DIR/files.conf"
+        fi
+    fi
+}
+
+snapshot_decorations() {
+    if ! grep -q '^had_decoration_plugin=' "$STATE_DIR/files.conf"; then
+        if [[ -e "$DECORATION_PLUGIN_TARGET" || -L "$DECORATION_PLUGIN_TARGET" ]]; then
+            mkdir -p "$STATE_DIR/QAuraDecorations"
+            cp -a "$DECORATION_PLUGIN_TARGET" "$STATE_DIR/QAuraDecorations/libaura.so"
+            printf 'had_decoration_plugin=1\n' >> "$STATE_DIR/files.conf"
+        else
+            printf 'had_decoration_plugin=0\n' >> "$STATE_DIR/files.conf"
+        fi
+    fi
+}
+
 if [[ -f "$STATE_DIR/manifest.conf" ]]; then
+    snapshot_kvantum
+    snapshot_decorations
     printf 'Rollback snapshot already exists: %s\n' "$STATE_DIR"
     exit 0
 fi
@@ -38,6 +76,9 @@ if [[ -d "$CONFIG_DIR/aura-assets" ]]; then
 else
     printf 'had_libadwaita_assets=0\n' >> "$STATE_DIR/files.conf"
 fi
+
+snapshot_kvantum
+snapshot_decorations
 
 user_theme_enabled=$(python3 - "$USER_THEME_UUID" "$(gsettings get org.gnome.shell enabled-extensions)" <<'PY'
 import ast

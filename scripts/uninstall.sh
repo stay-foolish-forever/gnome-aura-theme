@@ -6,16 +6,28 @@ TARGET_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/themes/Aura"
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-4.0"
 LIBADWAITA_TARGET="$CONFIG_DIR/gtk.css"
 LIBADWAITA_ASSETS_TARGET="$CONFIG_DIR/aura-assets"
+KVANTUM_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/Kvantum"
+KVANTUM_TARGET="$KVANTUM_DIR/Aura"
+DECORATION_PLUGIN_DIR="${AURA_QT_PLUGIN_DIR:-$HOME/.local/lib/qt6/plugins}/wayland-decoration-client"
+DECORATION_PLUGIN_TARGET="$DECORATION_PLUGIN_DIR/libaura.so"
+with_libadwaita=0
+with_kvantum=0
 
-if [[ $# -gt 1 || ( $# -eq 1 && "$1" != '--libadwaita' ) ]]; then
-    printf 'Usage: %s [--libadwaita]\n' "$0" >&2
-    exit 2
-fi
+for arg in "$@"; do
+    case "$arg" in
+        --libadwaita) with_libadwaita=1 ;;
+        --kvantum) with_kvantum=1 ;;
+        *)
+            printf 'Usage: %s [--libadwaita] [--kvantum]\n' "$0" >&2
+            exit 2
+            ;;
+    esac
+done
 
 rm -rf -- "$TARGET_DIR"
 printf 'Removed %s\n' "$TARGET_DIR"
 
-if [[ $# -eq 1 && -f "$LIBADWAITA_TARGET" ]]; then
+if [[ "$with_libadwaita" == '1' && -f "$LIBADWAITA_TARGET" ]]; then
     if [[ -f "$ROOT_DIR/dist/libadwaita/gtk.css" ]] && cmp -s "$ROOT_DIR/dist/libadwaita/gtk.css" "$LIBADWAITA_TARGET"; then
         rm -- "$LIBADWAITA_TARGET"
         rm -rf -- "$LIBADWAITA_ASSETS_TARGET"
@@ -25,5 +37,29 @@ if [[ $# -eq 1 && -f "$LIBADWAITA_TARGET" ]]; then
     fi
 fi
 
+if [[ "$with_kvantum" == '1' && -d "$KVANTUM_TARGET" ]]; then
+    if [[ -f "$ROOT_DIR/dist/Kvantum/Aura/Aura.kvconfig" && -f "$ROOT_DIR/dist/Kvantum/Aura/Aura.svg" ]] \
+        && cmp -s "$ROOT_DIR/dist/Kvantum/Aura/Aura.kvconfig" "$KVANTUM_TARGET/Aura.kvconfig" \
+        && cmp -s "$ROOT_DIR/dist/Kvantum/Aura/Aura.svg" "$KVANTUM_TARGET/Aura.svg"; then
+        rm -rf -- "$KVANTUM_TARGET"
+        printf 'Removed %s\n' "$KVANTUM_TARGET"
+    else
+        printf 'Skipped modified or unverified %s\n' "$KVANTUM_TARGET" >&2
+    fi
+fi
+
+if [[ "$with_kvantum" == '1' && -f "$DECORATION_PLUGIN_TARGET" ]]; then
+    if [[ -f "$ROOT_DIR/dist/QAuraDecorations/wayland-decoration-client/libaura.so" ]] \
+        && cmp -s "$ROOT_DIR/dist/QAuraDecorations/wayland-decoration-client/libaura.so" "$DECORATION_PLUGIN_TARGET"; then
+        rm -- "$DECORATION_PLUGIN_TARGET"
+        printf 'Removed %s\n' "$DECORATION_PLUGIN_TARGET"
+    else
+        printf 'Skipped modified or unverified %s\n' "$DECORATION_PLUGIN_TARGET" >&2
+    fi
+fi
+
+if [[ "$with_kvantum" == '1' ]]; then
+    printf 'Select another Kvantum theme and Wayland decoration if Aura is still active.\n'
+fi
 printf 'Reset GTK and Shell theme selections in GNOME if Aura is still selected.\n'
 printf 'Use scripts/rollback.sh instead to restore the complete pre-installation state.\n'

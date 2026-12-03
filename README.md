@@ -1,11 +1,11 @@
 # GNOME Aura Theme
 
-An unofficial GNOME Shell and GTK theme based on the [Aura color palette](https://github.com/daltonmenezes/aura-theme).
+An unofficial GNOME Shell, GTK, Kvantum, and Qt Wayland decoration theme based on the [Aura color palette](https://github.com/daltonmenezes/aura-theme).
 
-> **Project status:** first complete source implementation. All four targets
-> build successfully and the GTK stylesheets pass their respective CSS parsers.
-> Interactive visual coverage across individual applications is not yet fully
-> validated.
+> **Project status:** first complete source implementation. All targets build
+> successfully and the GTK stylesheets pass their respective CSS parsers.
+> Interactive visual coverage across individual GTK and Qt applications is not
+> yet fully validated.
 
 ## Scope
 
@@ -15,8 +15,12 @@ The initial development target is GNOME Shell 50.1, with separate outputs for:
 - GTK 3
 - GTK 4
 - libadwaita
+- Kvantum for Qt Widgets applications
+- QAuraDecorations for Qt 6 Wayland client-side title bars and window frames
 
-GTK 2 and other desktops are intentionally outside the initial scope.
+GTK 2, Qt 5 decorations, Flatpak decoration runtimes, KDE Plasma/KWin
+decorations, and desktop-specific Qt Quick/QML themes are intentionally outside
+the initial scope.
 
 Aura is a self-contained theme whose widget geometry and styling are derived
 from Ubuntu's Yaru-dark theme. Dimensions, header bar heights, spacing,
@@ -32,9 +36,18 @@ requires Yaru to be installed.
 - Standalone GTK 3 and GTK 4 stylesheets with Yaru geometry and Aura colors
 - libadwaita named colors and an 8px window corner radius, without other custom widget sizing or layout
 - Locally bundled, recolored SVG and PNG assets
+- Kvantum colors, widget geometry, and interaction states derived from the
+  GNOME-like KvGnomeDark theme and adapted to Aura
+- Qt 6 Wayland title bars and frames with Aura colors, 8px top corners, and
+  the upstream Adwaita decoration window behavior
 
 The initial compatibility target is GNOME Shell 50.1, GTK 3.24, GTK 4.22, and
-libadwaita 1.9. Other versions may require compatibility adjustments.
+libadwaita 1.9. The Kvantum target supports Qt Widgets applications through a
+Kvantum style plugin installed for their Qt major version. QAuraDecorations
+currently targets Qt 6.10.2 on Wayland and uses Qt private interfaces, so other
+Qt builds may require a rebuild or source compatibility adjustments. Qt
+Quick/QML and application-custom-drawn controls are not guaranteed to follow
+Kvantum.
 
 ## Source layout
 
@@ -42,14 +55,21 @@ libadwaita 1.9. Other versions may require compatibility adjustments.
 .
 ├── src/
 │   ├── index.theme            # Theme metadata copied into every build
-│   ├── COPYRIGHT.Yaru         # Upstream copyright and license notices
-│   └── main/
-│       ├── gnome-shell/       # Complete Shell CSS and local assets
-│       ├── gtk-3.0/           # Complete GTK 3 CSS and local assets
-│       ├── gtk-4.0/           # Complete GTK 4 CSS and local assets
-│       └── libadwaita/        # libadwaita colors and window radius
+│   ├── COPYRIGHT.Yaru         # Yaru copyright and license notices
+│   ├── COPYRIGHT.Kvantum      # Kvantum copyright and license notices
+│   ├── COPYING.Kvantum        # GNU GPL version 3 for Kvantum-derived files
+│   ├── COPYRIGHT.QAuraDecorations
+│   ├── COPYING.QAuraDecorations
+│   ├── main/
+│   │   ├── gnome-shell/       # Complete Shell CSS and local assets
+│   │   ├── gtk-3.0/           # Complete GTK 3 CSS and local assets
+│   │   ├── gtk-4.0/           # Complete GTK 4 CSS and local assets
+│   │   ├── libadwaita/        # libadwaita colors and window radius
+│   │   └── kvantum/           # Aura.kvconfig and the Aura SVG element atlas
+│   └── wayland-decorations/   # CMake target and Aura Qt 6 decoration sources
 ├── scripts/
-│   ├── build.sh               # Assemble all standalone targets into dist/
+│   ├── build.sh               # Assemble standalone CSS and Kvantum targets
+│   ├── build-decorations.sh   # Compile the Qt 6 Wayland decoration plugin
 │   ├── backup.sh              # Capture the pre-installation state
 │   ├── install.sh             # User-level installation
 │   ├── apply.sh               # Select Aura and enable User Themes
@@ -71,17 +91,23 @@ layouts and the rationale behind this structure.
 
 ## Development
 
-The build uses only standard Unix file tools. Run:
+Static theme assembly uses standard Unix file tools. The complete build also
+compiles the Qt 6 decoration plugin and requires CMake, a C++ compiler,
+`qt6-base-private-dev`, `qt6-wayland-private-dev`, and `qt6-svg-dev`. Run:
 
 ```bash
 ./scripts/build.sh
+./scripts/build-decorations.sh
 ./scripts/install.sh
 ./scripts/install.sh --libadwaita
+./scripts/install.sh --kvantum
 ./scripts/apply.sh
+./scripts/apply.sh --kvantum
 ./scripts/rollback.sh --check
 ./scripts/rollback.sh
 ./scripts/uninstall.sh
 ./scripts/uninstall.sh --libadwaita
+./scripts/uninstall.sh --kvantum
 ```
 
 Equivalent `make` targets are available when `make` is installed.
@@ -94,18 +120,72 @@ geometry and widget styling untouched.
 
 Before the first installation change, `backup.sh` records the previous GTK and
 Shell theme selections, color scheme, User Themes state, and any existing Aura
-or GTK 4 override files in `~/.local/state/gnome-aura-theme`. `apply.sh` selects
-Aura and enables User Themes. `rollback.sh --check` validates the snapshot
+or GTK 4 override files, any existing Aura Kvantum theme and selection, and any
+existing Aura decoration plugin in `~/.local/state/gnome-aura-theme`.
+`apply.sh` selects Aura and enables User
+Themes. `rollback.sh --check` validates the snapshot
 without changing anything; `rollback.sh` restores the complete snapshot and
 then consumes it. A newly installed User Themes extension may require re-login
 before GNOME Shell can load it.
+
+## Kvantum
+
+Install Kvantum, including the style plugin appropriate for the Qt 5 and/or Qt
+6 applications you use. Then run:
+
+```bash
+make build
+./scripts/install.sh --kvantum
+./scripts/apply.sh --kvantum
+```
+
+The install command also installs the base GTK and GNOME Shell theme. The apply
+command selects Aura in `~/.config/Kvantum/kvantum.kvconfig` while preserving
+other Kvantum settings, in addition to applying the GNOME settings. It does not
+change KDE configuration or qt5ct/qt6ct settings.
+
+Qt applications must also use the **Kvantum Application Style**. Select it in
+qt5ct and/or qt6ct when those tools provide your Qt platform integration, then
+restart the applications. Kvantum Manager can be used to select Aura instead of
+editing its configuration through `apply.sh`. Avoid setting
+`QT_STYLE_OVERRIDE` when qt6ct is responsible for selecting the style.
+
+The theme affects Qt Widgets controls, including buttons, entries, menus, tabs,
+item views, sliders, progress bars, and scrollbars. Kvantum alone does not theme
+window manager title bars, GTK applications, or arbitrary custom QML controls.
+
+## Qt 6 Wayland decorations
+
+`scripts/build-decorations.sh` builds `libaura.so` and
+`scripts/install.sh --kvantum` installs it under
+`~/.local/lib/qt6/plugins/wayland-decoration-client/`. Configure the Qt 6
+environment in `~/.config/environment.d/aura-qt.conf` (replace the user name in
+the plugin path):
+
+```ini
+QT_QPA_PLATFORMTHEME=qt6ct
+QT_WAYLAND_DECORATION=aura
+QT_PLUGIN_PATH=/home/yourname/.local/lib/qt6/plugins
+```
+
+Using `environment.d` makes the variables available to GNOME-launched apps,
+including sessions that do not read `~/.profile`. Log out and back in after
+changing this file, then restart Qt applications. The scripts do not edit or
+roll back environment changes in `~/.profile` or `~/.config/environment.d/`.
+The decoration provides Aura title-bar colors, button states, 8px top-frame
+corners, and the upstream moving, resizing, and window-button behavior. Bottom
+corners remain square because the plugin does not clip application content. It
+is currently limited to native Qt 6 Wayland clients; Qt 5, X11/XWayland, and
+Flatpak runtimes are outside this target. Qt private interfaces tie the plugin
+to the Qt build used at compile time, so rebuild it after Qt updates.
 
 ## Palette
 
 The palette follows [daltonmenezes/aura-theme](https://github.com/daltonmenezes/aura-theme).
 Aura color values and named-color definitions are embedded directly in each
-standalone target stylesheet. Keep palette changes consistent across all four
-targets without changing geometry declarations.
+standalone target stylesheet, its Kvantum counterpart, and QAuraDecorations.
+Keep palette changes consistent across all six targets without changing geometry
+declarations.
 
 ## License
 
@@ -116,3 +196,13 @@ under the MIT License. This project is not affiliated with the upstream Aura
 Theme author. The standalone CSS and assets contain Yaru-derived portions;
 those portions retain their upstream copyrights and licenses rather than being
 relicensed under MIT. See `src/COPYRIGHT.Yaru` and the notice in built themes.
+
+The Kvantum configuration and SVG elements are derived from Tsu Jan's
+KvGnomeDark theme and retain their GPL-3.0+ license. See
+`src/COPYRIGHT.Kvantum` and `src/COPYING.Kvantum`; both notices are included in
+the built Kvantum theme.
+
+The Qt Wayland decoration sources are derived from Qt 6.10's Adwaita decoration
+plugin and distributed under LGPL-3.0-only. See
+`src/COPYRIGHT.QAuraDecorations` and `src/COPYING.QAuraDecorations`; both
+notices are included in the built decoration target.

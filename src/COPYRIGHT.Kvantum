@@ -1,0 +1,17 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Kvantum
+Upstream-Contact: Pedram Pourang (Tsu Jan) <tsujan2000@gmail.com>
+Source: https://github.com/tsujan/Kvantum
+
+Files: src/main/kvantum/Aura.kvconfig
+       src/main/kvantum/Aura.svg
+Copyright: Pedram Pourang (Tsu Jan) and Kvantum contributors
+License: GPL-3.0+
+Comment: Derived from the KvGnomeDark configuration and SVG elements.
+ Modified in 2026 by GNOME Aura Theme contributors to use the Aura palette
+ and match Aura's GNOME control metrics. The Aura palette itself is available
+ under the MIT License from daltonmenezes/aura-theme.
+
+License: GPL-3.0+
+ The complete text of the GNU General Public License version 3 is included in
+ COPYING.Kvantum alongside this notice.

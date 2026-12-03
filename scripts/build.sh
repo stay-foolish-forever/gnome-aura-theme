@@ -14,13 +14,17 @@ copy_assets() {
     cp -a "$source_dir/." "$target_dir/"
 }
 
-rm -rf -- "$THEME_DIR" "$DIST_DIR/libadwaita"
-mkdir -p "$THEME_DIR/gnome-shell" "$THEME_DIR/gtk-3.0" "$THEME_DIR/gtk-4.0" "$DIST_DIR/libadwaita"
+rm -rf -- "$THEME_DIR" "$DIST_DIR/libadwaita" "$DIST_DIR/Kvantum"
+mkdir -p "$THEME_DIR/gnome-shell" "$THEME_DIR/gtk-3.0" "$THEME_DIR/gtk-4.0" "$DIST_DIR/libadwaita" "$DIST_DIR/Kvantum/Aura"
 
 cp "$ROOT_DIR/src/main/gnome-shell/gnome-shell.css" "$THEME_DIR/gnome-shell/gnome-shell.css"
 cp "$ROOT_DIR/src/main/gtk-3.0/gtk.css" "$THEME_DIR/gtk-3.0/gtk.css"
 cp "$ROOT_DIR/src/main/gtk-4.0/gtk.css" "$THEME_DIR/gtk-4.0/gtk.css"
 cp "$ROOT_DIR/src/main/libadwaita/gtk.css" "$DIST_DIR/libadwaita/gtk.css"
+cp "$ROOT_DIR/src/main/kvantum/Aura.kvconfig" "$DIST_DIR/Kvantum/Aura/Aura.kvconfig"
+cp "$ROOT_DIR/src/main/kvantum/Aura.svg" "$DIST_DIR/Kvantum/Aura/Aura.svg"
+cp "$ROOT_DIR/src/COPYRIGHT.Kvantum" "$DIST_DIR/Kvantum/Aura/COPYRIGHT.Kvantum"
+cp "$ROOT_DIR/src/COPYING.Kvantum" "$DIST_DIR/Kvantum/Aura/COPYING.Kvantum"
 
 copy_assets "$ROOT_DIR/src/main/gnome-shell/assets" "$THEME_DIR/gnome-shell/assets"
 copy_assets "$ROOT_DIR/src/main/gtk-3.0/assets" "$THEME_DIR/gtk-3.0/assets"
@@ -30,3 +34,4 @@ cp "$ROOT_DIR/src/COPYRIGHT.Yaru" "$THEME_DIR/COPYRIGHT.Yaru"
 
 printf 'Built %s\n' "$THEME_DIR"
 printf 'Built %s\n' "$DIST_DIR/libadwaita/gtk.css"
+printf 'Built %s\n' "$DIST_DIR/Kvantum/Aura"
