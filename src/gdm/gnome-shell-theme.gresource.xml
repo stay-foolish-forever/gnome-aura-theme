@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+  <gresource prefix="/org/gnome/shell/theme">
+    <file>gnome-shell.css</file>
+    <file>gdm.css</file>
+    <file>pad-osd.css</file>
+    <file>assets/calendar-today-light.svg</file>
+    <file>assets/calendar-today.svg</file>
+    <file>assets/dash-placeholder.svg</file>
+    <file>assets/gnome-shell-start.svg</file>
+    <file>assets/running-indicator.svg</file>
+    <file>assets/workspace-placeholder.svg</file>
+    <file>assets/media/highlight_stacked_bg.svg</file>
+    <file>assets/media/highlight_stacked_bg_h.svg</file>
+  </gresource>
+</gresources>

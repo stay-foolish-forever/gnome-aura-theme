@@ -5,6 +5,7 @@ ROOT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 DIST_DIR="$ROOT_DIR/dist"
 THEME_DIR="$DIST_DIR/Aura"
 ICON_THEME_DIR="$DIST_DIR/icons/Aura-Icons"
+GDM_THEME_DIR="$DIST_DIR/GDM/Aura"
 
 copy_assets() {
     local source_dir="$1"
@@ -15,8 +16,13 @@ copy_assets() {
     cp -a "$source_dir/." "$target_dir/"
 }
 
-rm -rf -- "$THEME_DIR" "$DIST_DIR/libadwaita" "$DIST_DIR/Kvantum" "$DIST_DIR/icons"
-mkdir -p "$THEME_DIR/gnome-shell" "$THEME_DIR/gtk-3.0" "$THEME_DIR/gtk-4.0" "$DIST_DIR/libadwaita" "$DIST_DIR/Kvantum/Aura" "$DIST_DIR/icons"
+if ! command -v glib-compile-resources >/dev/null 2>&1; then
+    printf 'Error: glib-compile-resources is required to build the GDM theme.\n' >&2
+    exit 1
+fi
+
+rm -rf -- "$THEME_DIR" "$DIST_DIR/libadwaita" "$DIST_DIR/Kvantum" "$DIST_DIR/icons" "$DIST_DIR/GDM"
+mkdir -p "$THEME_DIR/gnome-shell" "$THEME_DIR/gtk-3.0" "$THEME_DIR/gtk-4.0" "$DIST_DIR/libadwaita" "$DIST_DIR/Kvantum/Aura" "$DIST_DIR/icons" "$GDM_THEME_DIR"
 
 cp "$ROOT_DIR/src/main/gnome-shell/gnome-shell.css" "$THEME_DIR/gnome-shell/gnome-shell.css"
 cp "$ROOT_DIR/src/main/gtk-3.0/gtk.css" "$THEME_DIR/gtk-3.0/gtk.css"
@@ -37,7 +43,21 @@ copy_assets "$ROOT_DIR/src/main/gtk-4.0/assets" "$THEME_DIR/gtk-4.0/assets"
 cp "$ROOT_DIR/src/index.theme" "$THEME_DIR/index.theme"
 cp "$ROOT_DIR/src/COPYRIGHT.Yaru" "$THEME_DIR/COPYRIGHT.Yaru"
 
+{
+    cat "$ROOT_DIR/src/main/gnome-shell/gnome-shell.css"
+    printf '\n'
+    cat "$ROOT_DIR/src/gdm/gdm-overrides.css"
+} > "$GDM_THEME_DIR/gdm.css"
+glib-compile-resources "$ROOT_DIR/src/gdm/gnome-shell-theme.gresource.xml" \
+    --sourcedir="$ROOT_DIR/src/main/gnome-shell" \
+    --sourcedir="$ROOT_DIR/src/gdm" \
+    --sourcedir="$GDM_THEME_DIR" \
+    --target="$GDM_THEME_DIR/gnome-shell-theme.gresource"
+rm "$GDM_THEME_DIR/gdm.css"
+cp "$ROOT_DIR/src/COPYRIGHT.Yaru" "$GDM_THEME_DIR/COPYRIGHT.Yaru"
+
 printf 'Built %s\n' "$THEME_DIR"
 printf 'Built %s\n' "$DIST_DIR/libadwaita/gtk.css"
 printf 'Built %s\n' "$DIST_DIR/Kvantum/Aura"
 printf 'Built %s\n' "$ICON_THEME_DIR"
+printf 'Built %s\n' "$GDM_THEME_DIR/gnome-shell-theme.gresource"

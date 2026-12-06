@@ -2,7 +2,7 @@
 
 ## Standalone theme
 
-Aura is a self-contained GNOME Shell, GTK, Kvantum, and icon theme. Its GNOME/GTK
+Aura is a self-contained GNOME Shell, GDM, GTK, Kvantum, and icon theme. Its GNOME/GTK
 geometry and widget styling are derived from Yaru 26.04.5.1ubuntu, while its
 colors and recolored assets use the Aura palette. The Yaru-derived sources are
 maintained directly as Aura stylesheets, not imported or overlaid at build
@@ -17,7 +17,14 @@ by that file. GTK uses relative `assets/` paths, and GNOME Shell resource URLs
 have been rewritten to local paths. The optional libadwaita user stylesheet is
 the exception: it contains named colors, color variables, and an 8px window
 corner radius override, with no other geometry, widget rules, or assets, so
-libadwaita otherwise retains its native layout.
+libadwaita otherwise retains its native layout. The GDM target compiles the
+same complete Shell stylesheet and assets into a GResource, exposing both
+`gnome-shell.css` and the `gdm.css` name used by the login screen. The GDM
+stylesheet appends login-specific overrides that use an 8px radius for user and
+authentication entries, modal dialogs, notifications, and Web login panels;
+circular and pill-shaped controls retain their geometry. Its resource manifest,
+overrides, and pad OSD stylesheet are maintained under `src/gdm/`; it has no
+runtime dependency on Yaru or another installed theme.
 
 The Kvantum target contains a complete `.kvconfig` and matching SVG atlas. It
 covers Qt Widgets states without depending on a system Kvantum theme. It does
@@ -48,6 +55,10 @@ src/
 ├── COPYING.QAuraDecorations
 ├── COPYRIGHT.Colloid
 ├── COPYING.Colloid
+├── gdm/
+│   ├── gnome-shell-theme.gresource.xml
+│   ├── gdm-overrides.css
+│   └── pad-osd.css
 ├── wayland-decorations/
 │   ├── CMakeLists.txt
 │   └── aura/
@@ -98,11 +109,12 @@ modifications; `COPYING.Colloid` preserves the Colloid GPL-3.0 terms, while
 
 ## Build
 
-`scripts/build.sh` uses only standard file operations. It recreates `dist/Aura`,
-`dist/libadwaita`, `dist/Kvantum/Aura`, and `dist/icons/Aura-Icons`, copies
-the standalone targets and their required assets, and adds theme metadata and
-copyright notices. It
-neither reads installed themes nor requires Sass or Kvantum at build time.
+`scripts/build.sh` uses standard file operations and
+`glib-compile-resources`. It recreates `dist/Aura`, `dist/libadwaita`,
+`dist/Kvantum/Aura`, `dist/icons/Aura-Icons`, and `dist/GDM/Aura`, copies the
+standalone targets and their required assets, compiles the GDM resource, and
+adds theme metadata and copyright notices. It neither reads installed themes
+nor requires Sass or Kvantum at build time.
 `scripts/build-decorations.sh` separately configures and compiles the Qt 6
 plugin with CMake, then installs it into `dist/QAuraDecorations`. The top-level
 `make build` runs both steps. The decoration build requires the Qt private
@@ -137,6 +149,10 @@ dist/
 │       ├── COPYRIGHT.Colloid
 │       ├── COPYING.Colloid
 │       └── COPYRIGHT.Yaru
+├── GDM/
+│   └── Aura/
+│       ├── gnome-shell-theme.gresource
+│       └── COPYRIGHT.Yaru
 └── QAuraDecorations/
     ├── wayland-decoration-client/
     │   └── libaura.so
@@ -154,6 +170,15 @@ explicit `--libadwaita` option, it also installs the color-only `gtk.css` under
 installs `dist/icons/Aura-Icons` under `~/.local/share/icons/Aura-Icons`.
 The options may be combined. Installation and activation remain separate.
 
+`scripts/install-gdm.sh` is intentionally separate from the user installer. It
+installs the compiled resource under `/usr/share/gnome-shell/theme/Aura/`,
+registers and selects it in the `gdm-theme.gresource` alternatives group, and
+records the previous selection in `/var/lib/gnome-aura-theme/`.
+`scripts/uninstall-gdm.sh` removes the Aura alternative and restores that saved
+selection when it is still registered. Both scripts request root privileges
+when necessary and support `DESTDIR` for staged installation and testing. They
+do not restart GDM automatically.
+
 `scripts/apply.sh --icons` selects Aura-Icons in GNOME and sets only
 `icon_theme` in qt5ct/qt6ct, preserving their other settings.
 `scripts/apply.sh --kvantum` applies the GNOME settings and selects Aura in
@@ -165,10 +190,11 @@ plugin directory included in `QT_PLUGIN_PATH`. The qt6ct Application Style is
 `kvantum`; `QT_STYLE_OVERRIDE` is intentionally unset so it does not conflict
 with qt6ct.
 
-Before the first installation change, a snapshot of previous settings and
+Before the first user-level installation change, a snapshot of previous settings and
 configuration, including the Kvantum theme and selection, icon theme, GNOME
 icon selection, qt5ct/qt6ct icon configuration, and the decoration plugin, is
 stored in `~/.local/state/gnome-aura-theme/`. `rollback.sh` restores that
-snapshot.
+snapshot; the system-level GDM selection uses its own state and uninstall
+script instead.
 GTK/libadwaita and Qt applications and GNOME Shell may require a restart or
 re-login to refresh the theme.

@@ -1,4 +1,4 @@
-.PHONY: build build-themes build-decorations install install-libadwaita install-kvantum install-icons apply apply-kvantum apply-icons rollback rollback-check uninstall uninstall-libadwaita uninstall-kvantum uninstall-icons clean
+.PHONY: build build-themes build-decorations install install-libadwaita install-kvantum install-icons install-gdm apply apply-kvantum apply-icons rollback rollback-check uninstall uninstall-libadwaita uninstall-kvantum uninstall-icons uninstall-gdm clean
 
 build: build-themes build-decorations
 
@@ -19,6 +19,9 @@ install-kvantum: build
 
 install-icons: build-themes
 	./scripts/install.sh --icons
+
+install-gdm: build-themes
+	./scripts/install-gdm.sh
 
 apply:
 	./scripts/apply.sh
@@ -46,6 +49,9 @@ uninstall-kvantum:
 
 uninstall-icons:
 	./scripts/uninstall.sh --icons
+
+uninstall-gdm:
+	./scripts/uninstall-gdm.sh
 
 clean:
 	rm -rf dist release

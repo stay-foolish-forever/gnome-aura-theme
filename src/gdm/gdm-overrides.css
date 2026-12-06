@@ -1,0 +1,13 @@
+.modal-dialog,
+.notification-banner,
+.login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item,
+.login-dialog .login-dialog-auth-list-item,
+.unlock-dialog .login-dialog-auth-list-item,
+.unlock-dialog-clock .unlock-dialog-clock-hint,
+.unlock-dialog-notifications-container .message,
+.unlock-dialog-notifications-container .unlock-dialog-notification-source,
+.web-login-dialog-content-overlay,
+.web-login-prompt,
+.web-login-intro-button {
+  border-radius: 8px;
+}

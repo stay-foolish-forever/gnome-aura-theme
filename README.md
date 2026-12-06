@@ -1,6 +1,6 @@
 # GNOME Aura Theme
 
-An unofficial GNOME Shell, GTK, Kvantum, Aura-Icons icon theme, and Qt Wayland decoration theme based on the [Aura color palette](https://github.com/daltonmenezes/aura-theme).
+An unofficial GNOME Shell, GDM, GTK, Kvantum, Aura-Icons icon theme, and Qt Wayland decoration theme based on the [Aura color palette](https://github.com/daltonmenezes/aura-theme).
 
 > **Project status:** first complete source implementation. All targets build
 > successfully and the GTK stylesheets pass their respective CSS parsers.
@@ -12,6 +12,7 @@ An unofficial GNOME Shell, GTK, Kvantum, Aura-Icons icon theme, and Qt Wayland d
 The initial development target is GNOME Shell 50.1, with separate outputs for:
 
 - GNOME Shell
+- GDM login screen on Debian/Ubuntu systems using `update-alternatives`
 - GTK 3
 - GTK 4
 - libadwaita
@@ -34,6 +35,7 @@ requires Yaru to be installed.
 ## Included
 
 - Standalone GNOME Shell styling with Yaru geometry and Aura colors
+- A compiled GDM resource using the same Aura login and authentication styling
 - Standalone GTK 3 and GTK 4 stylesheets with Yaru geometry and Aura colors
 - libadwaita named colors and an 8px window corner radius, without other custom widget sizing or layout
 - Locally bundled, recolored SVG and PNG assets
@@ -72,15 +74,18 @@ Kvantum.
 │   │   ├── libadwaita/        # libadwaita colors and window radius
 │   │   ├── kvantum/           # Aura.kvconfig and the Aura SVG element atlas
 │   │   └── icons/             # Standalone Aura-Icons icon theme
+│   ├── gdm/                   # GDM resources and login-specific overrides
 │   └── wayland-decorations/   # CMake target and Aura Qt 6 decoration sources
 ├── scripts/
-│   ├── build.sh               # Assemble standalone CSS and Kvantum targets
+│   ├── build.sh               # Assemble theme targets and compile GDM resources
 │   ├── build-decorations.sh   # Compile the Qt 6 Wayland decoration plugin
-│   ├── backup.sh              # Capture the pre-installation state
+│   ├── backup.sh              # Capture the user-level pre-installation state
 │   ├── install.sh             # User-level installation
+│   ├── install-gdm.sh         # System-level GDM installation
 │   ├── apply.sh               # Select Aura and enable User Themes
-│   ├── rollback.sh            # Validate or restore the saved state
-│   └── uninstall.sh           # User-level removal
+│   ├── rollback.sh            # Validate or restore the saved user state
+│   ├── uninstall.sh           # User-level removal
+│   └── uninstall-gdm.sh       # Restore the previous system GDM theme
 ├── assets/screenshots/        # Project documentation screenshots
 ├── docs/                      # Architecture documentation
 ├── dist/                      # Generated themes; not committed
@@ -97,9 +102,11 @@ layouts and the rationale behind this structure.
 
 ## Development
 
-Static theme assembly uses standard Unix file tools. The complete build also
-compiles the Qt 6 decoration plugin and requires CMake, a C++ compiler,
-`qt6-base-private-dev`, `qt6-wayland-private-dev`, and `qt6-svg-dev`. Run:
+Static theme assembly uses standard Unix file tools and
+`glib-compile-resources` (`libglib2.0-dev-bin` on Ubuntu) for the GDM resource.
+The complete build also compiles the Qt 6 decoration plugin and requires CMake,
+a C++ compiler, `qt6-base-private-dev`, `qt6-wayland-private-dev`, and
+`qt6-svg-dev`. Run:
 
 ```bash
 ./scripts/build.sh
@@ -108,6 +115,7 @@ compiles the Qt 6 decoration plugin and requires CMake, a C++ compiler,
 ./scripts/install.sh --libadwaita
 ./scripts/install.sh --kvantum
 ./scripts/install.sh --icons
+./scripts/install-gdm.sh
 ./scripts/apply.sh
 ./scripts/apply.sh --kvantum
 ./scripts/apply.sh --icons
@@ -117,17 +125,19 @@ compiles the Qt 6 decoration plugin and requires CMake, a C++ compiler,
 ./scripts/uninstall.sh --libadwaita
 ./scripts/uninstall.sh --kvantum
 ./scripts/uninstall.sh --icons
+./scripts/uninstall-gdm.sh
 ```
 
 Equivalent `make` targets are available when `make` is installed.
 
 Building writes only to `dist/`; it does not install or activate the theme.
-The install targets operate only in the current user's directories. The
+The `install.sh` targets operate only in the current user's directories. The
 libadwaita target additionally replaces `~/.config/gtk-4.0/gtk.css` with Aura
 named colors and an 8px window corner radius, leaving libadwaita's other
-geometry and widget styling untouched.
+geometry and widget styling untouched. GDM has a separate system-level
+installer described below.
 
-Before the first installation change, `backup.sh` records the previous GTK and
+Before the first user-level installation change, `backup.sh` records the previous GTK and
 Shell theme selections, color scheme, User Themes state, and any existing Aura
 or GTK 4 override files, any existing Aura Kvantum theme and selection, any
 existing Aura-Icons icon theme, GNOME icon selection, qt5ct/qt6ct icon
@@ -138,6 +148,37 @@ Themes. `rollback.sh --check` validates the snapshot
 without changing anything; `rollback.sh` restores the complete snapshot and
 then consumes it. A newly installed User Themes extension may require re-login
 before GNOME Shell can load it.
+
+## GDM
+
+The GDM target compiles the existing Aura Shell stylesheet and local assets
+into `dist/GDM/Aura/gnome-shell-theme.gresource`. Its `gdm.css` adds 8px corner
+overrides for login entries, authentication entries, modal dialogs,
+notifications, and Web login panels without changing the desktop Shell theme.
+Circular and pill-shaped controls remain unchanged. The build does not read or
+copy an installed system theme. Install it with:
+
+```bash
+make build-themes
+./scripts/install-gdm.sh
+```
+
+The installer requests root privileges through `sudo` when needed. It installs
+the resource under `/usr/share/gnome-shell/theme/Aura/`, registers it with the
+`gdm-theme.gresource` alternatives group used by Ubuntu, and selects Aura
+without overwriting Yaru. The previous alternatives selection is saved under
+`/var/lib/gnome-aura-theme/` and restored by:
+
+```bash
+./scripts/uninstall-gdm.sh
+```
+
+Equivalent `make install-gdm` and `make uninstall-gdm` targets are available.
+The user-level `rollback.sh` snapshot does not include this system setting.
+Restart GDM or reboot after installing or removing the theme; restarting GDM
+closes the current graphical session. The scripts do not restart it
+automatically. GDM wallpaper, logo, and authentication configuration remain
+unchanged.
 
 ## Kvantum
 
@@ -222,7 +263,7 @@ The palette follows [daltonmenezes/aura-theme](https://github.com/daltonmenezes/
 Aura color values and named-color definitions are embedded directly in each
 standalone target stylesheet, its Kvantum counterpart, Aura-Icons, and
 QAuraDecorations.
-Keep palette changes consistent across all seven targets without changing geometry
+Keep palette changes consistent across all eight targets without changing geometry
 declarations.
 
 ## License

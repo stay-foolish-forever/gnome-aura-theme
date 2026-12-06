@@ -1,0 +1,29 @@
+.Leader {
+    stroke-width: .5 !important;
+    stroke: #6f6b85;
+    fill: none !important;
+}
+
+.Button {
+    stroke-width: .25;
+    stroke: #edecee;
+    fill: #edecee;
+}
+
+.Ring {
+    stroke-width: .5 !important;
+    stroke: #6f6b85 !important;
+    fill: none !important;
+}
+
+.Label {
+    stroke: none !important;
+    stroke-width: .1 !important;
+    fill: transparent !important;
+}
+
+.TouchStrip, .TouchRing {
+    stroke-width: .1 !important;
+    stroke: #edecee !important;
+    fill: #29263c !important;
+}
