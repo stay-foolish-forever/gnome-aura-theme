@@ -10,7 +10,8 @@ License: GPL-3.0+
 Comment: Derived from the KvGnomeDark configuration and SVG elements.
  Modified in 2026 by GNOME Aura Theme contributors to use the Aura palette
  and match Aura's GNOME control metrics. The Aura palette itself is available
- under the MIT License from daltonmenezes/aura-theme.
+ under the MIT License from daltonmenezes/aura-theme; its upstream license
+ text is included in COPYING.Aura.
 
 License: GPL-3.0+
  The complete text of the GNU General Public License version 3 is included in

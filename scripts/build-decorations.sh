@@ -18,5 +18,7 @@ cmake --build "$BUILD_DIR" --parallel
 cmake --install "$BUILD_DIR"
 cp "$ROOT_DIR/src/COPYRIGHT.QAuraDecorations" "$OUTPUT_DIR/COPYRIGHT.QAuraDecorations"
 cp "$ROOT_DIR/src/COPYING.QAuraDecorations" "$OUTPUT_DIR/COPYING.QAuraDecorations"
+cp "$ROOT_DIR/src/COPYING.GPL-3.0" "$OUTPUT_DIR/COPYING.GPL-3.0"
+cp "$ROOT_DIR/src/COPYING.Aura" "$OUTPUT_DIR/COPYING.Aura"
 
 printf 'Built %s\n' "$OUTPUT_DIR/wayland-decoration-client/libaura.so"

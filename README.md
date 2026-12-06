@@ -2,10 +2,12 @@
 
 An unofficial GNOME Shell, GDM, GTK, Kvantum, Aura-Icons icon theme, and Qt Wayland decoration theme based on the [Aura color palette](https://github.com/daltonmenezes/aura-theme).
 
-> **Project status:** first complete source implementation. All targets build
-> successfully and the GTK stylesheets pass their respective CSS parsers.
-> Interactive visual coverage across individual GTK and Qt applications is not
-> yet fully validated.
+## Screenshot
+
+![Aura on the GNOME desktop with Nautilus, GNOME Control Center, and Qt6 Configuration Tool](assets/screenshots/desktop.png)
+
+Nautilus, GNOME Control Center, and Qt6 Configuration Tool on GNOME with Aura,
+Aura-Icons, Kvantum, and QAuraDecorations.
 
 ## Scope
 
@@ -61,6 +63,9 @@ Kvantum.
 ├── src/
 │   ├── index.theme            # Theme metadata copied into every build
 │   ├── COPYRIGHT.Yaru         # Yaru copyright and license notices
+│   ├── COPYING.GPL-3.0        # GNU GPL version 3 for Yaru and LGPL-3.0
+│   ├── COPYING.LGPL-2.1       # GNU LGPL version 2.1 for Yaru Shell portions
+│   ├── COPYING.Aura           # Upstream Aura palette MIT license
 │   ├── COPYRIGHT.Kvantum      # Kvantum copyright and license notices
 │   ├── COPYING.Kvantum        # GNU GPL version 3 for Kvantum-derived files
 │   ├── COPYRIGHT.QAuraDecorations
@@ -79,6 +84,7 @@ Kvantum.
 ├── scripts/
 │   ├── build.sh               # Assemble theme targets and compile GDM resources
 │   ├── build-decorations.sh   # Compile the Qt 6 Wayland decoration plugin
+│   ├── package.sh             # Build and archive an installable release
 │   ├── backup.sh              # Capture the user-level pre-installation state
 │   ├── install.sh             # User-level installation
 │   ├── install-gdm.sh         # System-level GDM installation
@@ -100,6 +106,36 @@ Kvantum.
 See [docs/architecture.md](docs/architecture.md) for the build and installation
 layouts and the rationale behind this structure.
 
+## Release archives
+
+Each `v*` tag triggers the Release workflow, which builds and uploads
+`gnome-aura-theme-<version>.tar.xz` and its SHA-256 checksum. The archive
+contains the prebuilt GTK, Shell, GDM, libadwaita, Kvantum, and icon themes,
+plus the installation scripts and complete source tree. After downloading both
+files into the same directory, run:
+
+```bash
+VERSION=0.1.0
+sha256sum -c "gnome-aura-theme-$VERSION.tar.xz.sha256"
+tar -xf "gnome-aura-theme-$VERSION.tar.xz"
+cd "gnome-aura-theme-$VERSION"
+./scripts/install.sh --libadwaita --icons
+./scripts/apply.sh --icons
+```
+
+To use Kvantum and QAuraDecorations, install the Qt build dependencies listed
+below, then build the version-specific decoration plugin on the target machine:
+
+```bash
+./scripts/build-decorations.sh
+./scripts/install.sh --kvantum
+./scripts/apply.sh --kvantum
+```
+
+The release archive intentionally does not bundle `libaura.so`, because Qt
+private interfaces tie that binary to a particular Qt build. The GDM resource is
+prebuilt and can be installed with `./scripts/install-gdm.sh`.
+
 ## Development
 
 Static theme assembly uses standard Unix file tools and
@@ -111,6 +147,7 @@ a C++ compiler, `qt6-base-private-dev`, `qt6-wayland-private-dev`, and
 ```bash
 ./scripts/build.sh
 ./scripts/build-decorations.sh
+./scripts/package.sh 0.1.0
 ./scripts/install.sh
 ./scripts/install.sh --libadwaita
 ./scripts/install.sh --kvantum
@@ -128,7 +165,9 @@ a C++ compiler, `qt6-base-private-dev`, `qt6-wayland-private-dev`, and
 ./scripts/uninstall-gdm.sh
 ```
 
-Equivalent `make` targets are available when `make` is installed.
+Equivalent `make` targets are available when `make` is installed. Use
+`make package VERSION=0.1.0` or `./scripts/package.sh 0.1.0` to build the
+static targets and create an installable archive and checksum under `release/`.
 
 Building writes only to `dist/`; it does not install or activate the theme.
 The `install.sh` targets operate only in the current user's directories. The
@@ -141,7 +180,7 @@ Before the first user-level installation change, `backup.sh` records the previou
 Shell theme selections, color scheme, User Themes state, and any existing Aura
 or GTK 4 override files, any existing Aura Kvantum theme and selection, any
 existing Aura-Icons icon theme, GNOME icon selection, qt5ct/qt6ct icon
-configuration, and any existing Aura decoration plugin in
+configuration, and any existing Aura decoration plugin and license notices in
 `~/.local/state/gnome-aura-theme`.
 `apply.sh` selects Aura and enables User
 Themes. `rollback.sh --check` validates the snapshot
@@ -236,9 +275,10 @@ separately.
 
 `scripts/build-decorations.sh` builds `libaura.so` and
 `scripts/install.sh --kvantum` installs it under
-`~/.local/lib/qt6/plugins/wayland-decoration-client/`. Configure the Qt 6
-environment in `~/.config/environment.d/aura-qt.conf` (replace the user name in
-the plugin path):
+`~/.local/lib/qt6/plugins/wayland-decoration-client/`. Its copyright and
+license notices are installed under `~/.local/share/doc/QAuraDecorations/`.
+Configure the Qt 6 environment in `~/.config/environment.d/aura-qt.conf`
+(replace the user name in the plugin path):
 
 ```ini
 QT_QPA_PLATFORMTHEME=qt6ct
@@ -272,25 +312,34 @@ declarations.
 Original project code is available under the [MIT License](LICENSE).
 
 The Aura palette originates from daltonmenezes/aura-theme, also distributed
-under the MIT License. This project is not affiliated with the upstream Aura
-Theme author. The standalone CSS and assets contain Yaru-derived portions;
-those portions retain their upstream copyrights and licenses rather than being
-relicensed under MIT. See `src/COPYRIGHT.Yaru` and the notice in built themes.
+under the MIT License. Its upstream copyright and complete MIT license text are
+in `src/COPYING.Aura`, which is included in every built target. This project is
+not affiliated with the upstream Aura Theme author. The standalone libadwaita
+target also includes the original project's `LICENSE`.
+
+The standalone CSS and assets contain Yaru-derived portions; those portions
+retain their upstream copyrights and licenses rather than being relicensed
+under MIT. See `src/COPYRIGHT.Yaru`, `src/COPYING.GPL-3.0`, and
+`src/COPYING.LGPL-2.1`. The copyright record and both complete license texts
+are included in the built Aura and GDM themes and installed with GDM. Yaru icon
+assets retain the licenses recorded in `src/COPYRIGHT.Yaru`.
 
 The Kvantum configuration and SVG elements are derived from Tsu Jan's
 KvGnomeDark theme and retain their GPL-3.0+ license. See
-`src/COPYRIGHT.Kvantum` and `src/COPYING.Kvantum`; both notices are included in
-the built Kvantum theme.
+`src/COPYRIGHT.Kvantum` and `src/COPYING.Kvantum`; both notices and the Aura
+palette license are included in the built Kvantum theme.
 
 Aura-Icons combines Colloid actions and status resources from Vince Liuice's
 Colloid icon theme at commit `ceac6608ecd0e40025cbc2ebbd32bf0e0f4ebc6a` with
 Yaru applications, places, MIME types, devices, categories, and emblems from
 Yaru 26.04.5.1ubuntu. These resources retain their respective GPL-3.0 and
 CC-BY-SA-4.0 or other upstream licenses. See `src/COPYRIGHT.Colloid`,
-`src/COPYING.Colloid`, and `src/COPYRIGHT.Yaru`; all notices are included in
-the built icon theme.
+`src/COPYING.Colloid`, and `src/COPYRIGHT.Yaru`; all applicable notices and the
+Aura palette license are included in the built icon theme.
 
 The Qt Wayland decoration sources are derived from Qt 6.10's Adwaita decoration
 plugin and distributed under LGPL-3.0-only. See
-`src/COPYRIGHT.QAuraDecorations` and `src/COPYING.QAuraDecorations`; both
-notices are included in the built decoration target.
+`src/COPYRIGHT.QAuraDecorations`, `src/COPYING.QAuraDecorations`, and
+`src/COPYING.GPL-3.0`. The complete LGPL and GPL texts, copyright record, and
+Aura palette license are included in the built decoration target and installed
+under `~/.local/share/doc/QAuraDecorations/`.

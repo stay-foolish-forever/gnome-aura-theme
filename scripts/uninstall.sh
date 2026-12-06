@@ -11,6 +11,7 @@ KVANTUM_TARGET="$KVANTUM_DIR/Aura"
 ICON_THEME_TARGET="${XDG_DATA_HOME:-$HOME/.local/share}/icons/Aura-Icons"
 DECORATION_PLUGIN_DIR="${AURA_QT_PLUGIN_DIR:-$HOME/.local/lib/qt6/plugins}/wayland-decoration-client"
 DECORATION_PLUGIN_TARGET="$DECORATION_PLUGIN_DIR/libaura.so"
+DECORATION_NOTICE_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/doc/QAuraDecorations"
 with_libadwaita=0
 with_kvantum=0
 with_icons=0
@@ -58,6 +59,22 @@ if [[ "$with_kvantum" == '1' && -f "$DECORATION_PLUGIN_TARGET" ]]; then
         printf 'Removed %s\n' "$DECORATION_PLUGIN_TARGET"
     else
         printf 'Skipped modified or unverified %s\n' "$DECORATION_PLUGIN_TARGET" >&2
+    fi
+fi
+
+if [[ "$with_kvantum" == '1' && -d "$DECORATION_NOTICE_DIR" ]]; then
+    if cmp -s "$ROOT_DIR/dist/QAuraDecorations/COPYRIGHT.QAuraDecorations" "$DECORATION_NOTICE_DIR/COPYRIGHT.QAuraDecorations" \
+        && cmp -s "$ROOT_DIR/dist/QAuraDecorations/COPYING.QAuraDecorations" "$DECORATION_NOTICE_DIR/COPYING.QAuraDecorations" \
+        && cmp -s "$ROOT_DIR/dist/QAuraDecorations/COPYING.GPL-3.0" "$DECORATION_NOTICE_DIR/COPYING.GPL-3.0" \
+        && cmp -s "$ROOT_DIR/dist/QAuraDecorations/COPYING.Aura" "$DECORATION_NOTICE_DIR/COPYING.Aura"; then
+        rm -- "$DECORATION_NOTICE_DIR/COPYRIGHT.QAuraDecorations" \
+            "$DECORATION_NOTICE_DIR/COPYING.QAuraDecorations" \
+            "$DECORATION_NOTICE_DIR/COPYING.GPL-3.0" \
+            "$DECORATION_NOTICE_DIR/COPYING.Aura"
+        rmdir "$DECORATION_NOTICE_DIR" 2>/dev/null || true
+        printf 'Removed verified notices from %s\n' "$DECORATION_NOTICE_DIR"
+    else
+        printf 'Skipped modified or unverified %s\n' "$DECORATION_NOTICE_DIR" >&2
     fi
 fi
 

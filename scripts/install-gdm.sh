@@ -47,6 +47,9 @@ fi
 
 install -D -m 0644 "$SOURCE_RESOURCE" "$INSTALL_ROOT$TARGET_RESOURCE"
 install -D -m 0644 "$ROOT_DIR/src/COPYRIGHT.Yaru" "$INSTALL_ROOT/usr/share/gnome-shell/theme/Aura/COPYRIGHT.Yaru"
+install -D -m 0644 "$ROOT_DIR/src/COPYING.GPL-3.0" "$INSTALL_ROOT/usr/share/gnome-shell/theme/Aura/COPYING.GPL-3.0"
+install -D -m 0644 "$ROOT_DIR/src/COPYING.LGPL-2.1" "$INSTALL_ROOT/usr/share/gnome-shell/theme/Aura/COPYING.LGPL-2.1"
+install -D -m 0644 "$ROOT_DIR/src/COPYING.Aura" "$INSTALL_ROOT/usr/share/gnome-shell/theme/Aura/COPYING.Aura"
 install -d -m 0755 "$INSTALL_ROOT$(dirname -- "$STATE_FILE")"
 if [[ ! -f "$INSTALL_ROOT$STATE_FILE" ]]; then
     printf '%s\n' "$previous_value" > "$INSTALL_ROOT$STATE_FILE"

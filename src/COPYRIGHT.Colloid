@@ -55,3 +55,7 @@ Aura adaptation by GNOME Aura Theme contributors
 - Disabled KDE color-scheme following so the Aura palette remains stable.
 - Included the resources required by internal symbolic links and removed
   unrelated upstream resources from the icon lookup directories.
+
+The Aura palette originates from daltonmenezes/aura-theme and is distributed
+under the MIT License. Its upstream copyright and license text are included in
+COPYING.Aura.

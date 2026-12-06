@@ -51,6 +51,9 @@ shadows, and other geometry when changing Aura colors.
 src/
 ├── index.theme
 ├── COPYRIGHT.Yaru
+├── COPYING.GPL-3.0
+├── COPYING.LGPL-2.1
+├── COPYING.Aura
 ├── COPYRIGHT.Kvantum
 ├── COPYING.Kvantum
 ├── COPYRIGHT.QAuraDecorations
@@ -101,11 +104,18 @@ these standalone sources without transforming them.
 
 `COPYRIGHT.Yaru` preserves the upstream notices for Yaru-derived CSS and assets.
 Original project code remains under the project license; Yaru-derived portions
-retain their upstream licenses. `COPYRIGHT.Kvantum` and `COPYING.Kvantum`
-similarly preserve the notices and GPL-3.0+ terms for Kvantum-derived files.
-`COPYRIGHT.QAuraDecorations` and `COPYING.QAuraDecorations` preserve the Qt
-notices and LGPL-3.0-only terms for the decoration plugin.
-`COPYRIGHT.Colloid` records both upstream sources and the Aura hybrid
+retain their upstream licenses. `COPYING.GPL-3.0` and `COPYING.LGPL-2.1`
+provide the complete license texts referenced by the Yaru CSS notices and are
+included with the Aura and GDM builds. `COPYING.Aura` preserves Dalton
+Menezes's upstream MIT copyright and license for the Aura palette and is
+included with every build target. The standalone libadwaita build also includes
+the original project's `LICENSE`.
+
+`COPYRIGHT.Kvantum` and `COPYING.Kvantum` similarly preserve the notices and
+GPL-3.0+ terms for Kvantum-derived files. `COPYRIGHT.QAuraDecorations` and
+`COPYING.QAuraDecorations` preserve the Qt notices and LGPL-3.0-only terms for
+the decoration plugin; `COPYING.GPL-3.0` supplies the GPL text incorporated by
+LGPL-3.0. `COPYRIGHT.Colloid` records both upstream sources and the Aura hybrid
 modifications; `COPYING.Colloid` preserves the Colloid GPL-3.0 terms, while
 `COPYRIGHT.Yaru` is also included in the icon build for the Yaru resources.
 
@@ -121,12 +131,22 @@ nor requires Sass or Kvantum at build time.
 plugin with CMake, then installs it into `dist/QAuraDecorations`. The top-level
 `make build` runs both steps. The decoration build requires the Qt private
 development packages and is tied to the Qt build used at compile time.
+`scripts/package.sh <version>` rebuilds the static targets and creates
+`release/gnome-aura-theme-<version>.tar.xz` plus a SHA-256 checksum. The archive
+contains the static `dist/` targets, installation scripts, documentation, and
+complete source tree for building the decoration plugin locally. It deliberately
+excludes the version-specific `libaura.so` binary. The Build workflow validates
+this packaging step, and the Release workflow publishes the archive for `v*`
+tags.
 
 ```text
 dist/
 ├── Aura/
 │   ├── index.theme
 │   ├── COPYRIGHT.Yaru
+│   ├── COPYING.GPL-3.0
+│   ├── COPYING.LGPL-2.1
+│   ├── COPYING.Aura
 │   ├── gnome-shell/
 │   │   ├── gnome-shell.css
 │   │   └── assets/
@@ -137,29 +157,38 @@ dist/
 │       ├── gtk.css
 │       └── assets/
 ├── libadwaita/
-│   └── gtk.css
+│   ├── gtk.css
+│   ├── LICENSE
+│   └── COPYING.Aura
 ├── Kvantum/
 │   └── Aura/
 │       ├── Aura.kvconfig
 │       ├── Aura.svg
 │       ├── COPYRIGHT.Kvantum
-│       └── COPYING.Kvantum
+│       ├── COPYING.Kvantum
+│       └── COPYING.Aura
 ├── icons/
 │   └── Aura-Icons/
 │       ├── index.theme
 │       ├── actions/, status/, fixed-size/, scalable/
 │       ├── COPYRIGHT.Colloid
 │       ├── COPYING.Colloid
-│       └── COPYRIGHT.Yaru
+│       ├── COPYRIGHT.Yaru
+│       └── COPYING.Aura
 ├── GDM/
 │   └── Aura/
 │       ├── gnome-shell-theme.gresource
-│       └── COPYRIGHT.Yaru
+│       ├── COPYRIGHT.Yaru
+│       ├── COPYING.GPL-3.0
+│       ├── COPYING.LGPL-2.1
+│       └── COPYING.Aura
 └── QAuraDecorations/
     ├── wayland-decoration-client/
     │   └── libaura.so
     ├── COPYRIGHT.QAuraDecorations
-    └── COPYING.QAuraDecorations
+    ├── COPYING.QAuraDecorations
+    ├── COPYING.GPL-3.0
+    └── COPYING.Aura
 ```
 
 ## Installation
@@ -168,7 +197,9 @@ The installer copies `dist/Aura` to `~/.local/share/themes/Aura`. With the
 explicit `--libadwaita` option, it also installs the libadwaita `gtk.css` under
 `~/.config/gtk-4.0/`. With `--kvantum`, it installs the theme under
 `~/.config/Kvantum/Aura/` and the decoration plugin under
-`~/.local/lib/qt6/plugins/wayland-decoration-client/`. With `--icons`, it
+`~/.local/lib/qt6/plugins/wayland-decoration-client/`. Decoration copyright and
+license notices are installed under `~/.local/share/doc/QAuraDecorations/`.
+With `--icons`, it
 installs `dist/icons/Aura-Icons` under `~/.local/share/icons/Aura-Icons`.
 The options may be combined. Installation and activation remain separate.
 
@@ -194,8 +225,9 @@ with qt6ct.
 
 Before the first user-level installation change, a snapshot of previous settings and
 configuration, including the Kvantum theme and selection, icon theme, GNOME
-icon selection, qt5ct/qt6ct icon configuration, and the decoration plugin, is
-stored in `~/.local/state/gnome-aura-theme/`. `rollback.sh` restores that
+icon selection, qt5ct/qt6ct icon configuration, and the decoration plugin and
+license notices, is stored in `~/.local/state/gnome-aura-theme/`. `rollback.sh`
+restores that
 snapshot; the system-level GDM selection uses its own state and uninstall
 script instead.
 GTK/libadwaita and Qt applications and GNOME Shell may require a restart or

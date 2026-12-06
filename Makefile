@@ -1,4 +1,4 @@
-.PHONY: build build-themes build-decorations install install-libadwaita install-kvantum install-icons install-gdm apply apply-kvantum apply-icons rollback rollback-check uninstall uninstall-libadwaita uninstall-kvantum uninstall-icons uninstall-gdm clean
+.PHONY: build build-themes build-decorations install install-libadwaita install-kvantum install-icons install-gdm apply apply-kvantum apply-icons rollback rollback-check uninstall uninstall-libadwaita uninstall-kvantum uninstall-icons uninstall-gdm package clean
 
 build: build-themes build-decorations
 
@@ -52,6 +52,9 @@ uninstall-icons:
 
 uninstall-gdm:
 	./scripts/uninstall-gdm.sh
+
+package:
+	./scripts/package.sh "$(VERSION)"
 
 clean:
 	rm -rf dist release

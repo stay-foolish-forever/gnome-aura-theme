@@ -16,5 +16,7 @@ Comment: Derived from Qt 6.10's Adwaita Wayland decoration plugin and modified
  derivative work.
 
 License: LGPL-3.0-only
- The complete text of the GNU Lesser General Public License version 3 is
- included in COPYING.QAuraDecorations alongside this notice.
+ The complete texts of the GNU Lesser General Public License version 3 and the
+ GNU General Public License version 3 incorporated by it are included in
+ COPYING.QAuraDecorations and COPYING.GPL-3.0 alongside this notice.
+ The upstream Aura palette MIT license is included in COPYING.Aura.

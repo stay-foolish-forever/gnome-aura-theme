@@ -10,6 +10,7 @@ LEGACY_ICON_THEME_TARGET="${XDG_DATA_HOME:-$HOME/.local/share}/icons/Colloid-Aur
 QT5CT_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/qt5ct/qt5ct.conf"
 QT6CT_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/qt6ct/qt6ct.conf"
 DECORATION_PLUGIN_TARGET="${AURA_QT_PLUGIN_DIR:-$HOME/.local/lib/qt6/plugins}/wayland-decoration-client/libaura.so"
+DECORATION_NOTICE_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/doc/QAuraDecorations"
 USER_THEME_UUID='user-theme@gnome-shell-extensions.gcampax.github.com'
 
 snapshot_kvantum() {
@@ -42,6 +43,16 @@ snapshot_decorations() {
             printf 'had_decoration_plugin=1\n' >> "$STATE_DIR/files.conf"
         else
             printf 'had_decoration_plugin=0\n' >> "$STATE_DIR/files.conf"
+        fi
+    fi
+
+    if ! grep -q '^had_decoration_notices=' "$STATE_DIR/files.conf"; then
+        if [[ -d "$DECORATION_NOTICE_DIR" ]]; then
+            mkdir -p "$STATE_DIR/QAuraDecorations"
+            cp -a "$DECORATION_NOTICE_DIR" "$STATE_DIR/QAuraDecorations/notices"
+            printf 'had_decoration_notices=1\n' >> "$STATE_DIR/files.conf"
+        else
+            printf 'had_decoration_notices=0\n' >> "$STATE_DIR/files.conf"
         fi
     fi
 }

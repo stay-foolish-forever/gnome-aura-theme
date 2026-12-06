@@ -12,6 +12,7 @@ KVANTUM_TARGET="$KVANTUM_DIR/Aura"
 ICON_THEME_TARGET="${XDG_DATA_HOME:-$HOME/.local/share}/icons/Aura-Icons"
 DECORATION_PLUGIN_DIR="${AURA_QT_PLUGIN_DIR:-$HOME/.local/lib/qt6/plugins}/wayland-decoration-client"
 DECORATION_PLUGIN_TARGET="$DECORATION_PLUGIN_DIR/libaura.so"
+DECORATION_NOTICE_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/doc/QAuraDecorations"
 with_libadwaita=0
 with_kvantum=0
 with_icons=0
@@ -48,6 +49,14 @@ if [[ "$with_kvantum" == '1' && ! -f "$ROOT_DIR/dist/QAuraDecorations/wayland-de
     exit 1
 fi
 
+if [[ "$with_kvantum" == '1' && ( ! -f "$ROOT_DIR/dist/QAuraDecorations/COPYRIGHT.QAuraDecorations" \
+    || ! -f "$ROOT_DIR/dist/QAuraDecorations/COPYING.QAuraDecorations" \
+    || ! -f "$ROOT_DIR/dist/QAuraDecorations/COPYING.GPL-3.0" \
+    || ! -f "$ROOT_DIR/dist/QAuraDecorations/COPYING.Aura" ) ]]; then
+    printf 'Error: Aura Wayland decoration license notices are missing. Run scripts/build-decorations.sh first.\n' >&2
+    exit 1
+fi
+
 if [[ "$with_icons" == '1' && ! -f "$ROOT_DIR/dist/icons/Aura-Icons/index.theme" ]]; then
     printf 'Error: Aura-Icons build output is missing. Run scripts/build.sh first.\n' >&2
     exit 1
@@ -76,6 +85,15 @@ if [[ "$with_kvantum" == '1' ]]; then
     mkdir -p "$DECORATION_PLUGIN_DIR"
     cp -a "$ROOT_DIR/dist/QAuraDecorations/wayland-decoration-client/libaura.so" "$DECORATION_PLUGIN_TARGET"
     printf 'Installed %s\n' "$DECORATION_PLUGIN_TARGET"
+
+    rm -rf -- "$DECORATION_NOTICE_DIR"
+    mkdir -p "$DECORATION_NOTICE_DIR"
+    cp -a "$ROOT_DIR/dist/QAuraDecorations/COPYRIGHT.QAuraDecorations" \
+        "$ROOT_DIR/dist/QAuraDecorations/COPYING.QAuraDecorations" \
+        "$ROOT_DIR/dist/QAuraDecorations/COPYING.GPL-3.0" \
+        "$ROOT_DIR/dist/QAuraDecorations/COPYING.Aura" \
+        "$DECORATION_NOTICE_DIR/"
+    printf 'Installed %s\n' "$DECORATION_NOTICE_DIR"
 fi
 
 if [[ "$with_icons" == '1' ]]; then

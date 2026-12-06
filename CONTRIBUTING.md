@@ -14,6 +14,7 @@ Qt 6 Wayland decoration plugin.
 ```bash
 ./scripts/build.sh
 ./scripts/build-decorations.sh
+./scripts/package.sh 0.1.0
 ./scripts/install.sh
 ./scripts/install.sh --libadwaita
 ./scripts/install.sh --kvantum
@@ -32,7 +33,10 @@ Qt 6 Wayland decoration plugin.
 ```
 
 Equivalent `make` targets, including `make clean`, are available when `make` is
-installed.
+installed. `make package VERSION=0.1.0` creates an installable archive under
+`release/`. The Build workflow checks complete builds and release packaging on
+pushes to `main` and pull requests. Pushing a `v*` tag runs the Release workflow,
+which uploads the archive and checksum to GitHub Releases.
 
 `./scripts/install.sh --libadwaita` explicitly replaces the user GTK 4
 stylesheet after creating a backup. Do not run it against a configuration you

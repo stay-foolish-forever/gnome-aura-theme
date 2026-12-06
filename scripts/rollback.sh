@@ -10,6 +10,7 @@ LEGACY_ICON_THEME_TARGET="${XDG_DATA_HOME:-$HOME/.local/share}/icons/Colloid-Aur
 QT5CT_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/qt5ct/qt5ct.conf"
 QT6CT_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/qt6ct/qt6ct.conf"
 DECORATION_PLUGIN_TARGET="${AURA_QT_PLUGIN_DIR:-$HOME/.local/lib/qt6/plugins}/wayland-decoration-client/libaura.so"
+DECORATION_NOTICE_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/doc/QAuraDecorations"
 USER_THEME_UUID='user-theme@gnome-shell-extensions.gcampax.github.com'
 
 if [[ $# -gt 1 || ( $# -eq 1 && "$1" != '--check' ) ]]; then
@@ -28,6 +29,7 @@ had_libadwaita_assets=0
 had_kvantum_theme=-1
 had_kvantum_config=-1
 had_decoration_plugin=-1
+had_decoration_notices=-1
 had_icon_theme=-1
 had_qt5ct_config=-1
 had_qt6ct_config=-1
@@ -42,6 +44,7 @@ while IFS= read -r line; do
         had_kvantum_theme) had_kvantum_theme="$value" ;;
         had_kvantum_config) had_kvantum_config="$value" ;;
         had_decoration_plugin) had_decoration_plugin="$value" ;;
+        had_decoration_notices) had_decoration_notices="$value" ;;
         had_icon_theme) had_icon_theme="$value" ;;
         had_qt5ct_config) had_qt5ct_config="$value" ;;
         had_qt6ct_config) had_qt6ct_config="$value" ;;
@@ -72,6 +75,10 @@ if [[ $# -eq 1 ]]; then
     fi
     if [[ "$had_decoration_plugin" == '1' && ! -f "$STATE_DIR/QAuraDecorations/libaura.so" ]]; then
         printf 'Error: previous Aura Wayland decoration plugin is missing from the snapshot.\n' >&2
+        exit 1
+    fi
+    if [[ "$had_decoration_notices" == '1' && ! -d "$STATE_DIR/QAuraDecorations/notices" ]]; then
+        printf 'Error: previous Aura Wayland decoration license notices are missing from the snapshot.\n' >&2
         exit 1
     fi
     if [[ "$had_icon_theme" == '1' && ! -d "$STATE_DIR/icons/Aura-Icons" && ! -d "$STATE_DIR/icons/Colloid-Aura" ]]; then
@@ -163,6 +170,14 @@ if [[ "$had_decoration_plugin" != '-1' ]]; then
     fi
 fi
 
+if [[ "$had_decoration_notices" != '-1' ]]; then
+    rm -rf -- "$DECORATION_NOTICE_DIR"
+    if [[ "$had_decoration_notices" == '1' ]]; then
+        mkdir -p "$(dirname -- "$DECORATION_NOTICE_DIR")"
+        cp -a "$STATE_DIR/QAuraDecorations/notices" "$DECORATION_NOTICE_DIR"
+    fi
+fi
+
 if [[ "$had_icon_theme" != '-1' ]]; then
     rm -rf -- "$ICON_THEME_TARGET" "$LEGACY_ICON_THEME_TARGET"
     if [[ "$had_icon_theme" == '1' ]]; then
@@ -198,8 +213,8 @@ restore_qt_config qt6ct "$QT6CT_CONFIG" "$had_qt6ct_config"
 if [[ "$had_kvantum_theme" == '-1' || "$had_kvantum_config" == '-1' ]]; then
     printf 'Skipped Kvantum restoration because the older snapshot has no Kvantum state.\n'
 fi
-if [[ "$had_decoration_plugin" == '-1' ]]; then
-    printf 'Skipped Wayland decoration restoration because the older snapshot has no plugin state.\n'
+if [[ "$had_decoration_plugin" == '-1' || "$had_decoration_notices" == '-1' ]]; then
+    printf 'Skipped incomplete Wayland decoration restoration because the older snapshot has no plugin or license-notice state.\n'
 fi
 if [[ "$had_icon_theme" == '-1' || "$had_qt5ct_config" == '-1' || "$had_qt6ct_config" == '-1' ]]; then
     printf 'Skipped icon theme or Qt icon configuration restoration because the older snapshot has incomplete icon state.\n'
