@@ -5,6 +5,10 @@ STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/gnome-aura-theme"
 THEME_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/themes/Aura"
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-4.0"
 KVANTUM_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/Kvantum"
+ICON_THEME_TARGET="${XDG_DATA_HOME:-$HOME/.local/share}/icons/Aura-Icons"
+LEGACY_ICON_THEME_TARGET="${XDG_DATA_HOME:-$HOME/.local/share}/icons/Colloid-Aura"
+QT5CT_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/qt5ct/qt5ct.conf"
+QT6CT_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/qt6ct/qt6ct.conf"
 DECORATION_PLUGIN_TARGET="${AURA_QT_PLUGIN_DIR:-$HOME/.local/lib/qt6/plugins}/wayland-decoration-client/libaura.so"
 USER_THEME_UUID='user-theme@gnome-shell-extensions.gcampax.github.com'
 
@@ -24,6 +28,9 @@ had_libadwaita_assets=0
 had_kvantum_theme=-1
 had_kvantum_config=-1
 had_decoration_plugin=-1
+had_icon_theme=-1
+had_qt5ct_config=-1
+had_qt6ct_config=-1
 user_theme_enabled=0
 while IFS= read -r line; do
     key=${line%%=*}
@@ -35,6 +42,9 @@ while IFS= read -r line; do
         had_kvantum_theme) had_kvantum_theme="$value" ;;
         had_kvantum_config) had_kvantum_config="$value" ;;
         had_decoration_plugin) had_decoration_plugin="$value" ;;
+        had_icon_theme) had_icon_theme="$value" ;;
+        had_qt5ct_config) had_qt5ct_config="$value" ;;
+        had_qt6ct_config) had_qt6ct_config="$value" ;;
         user_theme_enabled) user_theme_enabled="$value" ;;
     esac
 done < "$STATE_DIR/files.conf"
@@ -64,6 +74,18 @@ if [[ $# -eq 1 ]]; then
         printf 'Error: previous Aura Wayland decoration plugin is missing from the snapshot.\n' >&2
         exit 1
     fi
+    if [[ "$had_icon_theme" == '1' && ! -d "$STATE_DIR/icons/Aura-Icons" && ! -d "$STATE_DIR/icons/Colloid-Aura" ]]; then
+        printf 'Error: previous icon theme is missing from the snapshot.\n' >&2
+        exit 1
+    fi
+    if [[ "$had_qt5ct_config" == '1' && ! -f "$STATE_DIR/qt5ct/qt5ct.conf" ]]; then
+        printf 'Error: previous qt5ct configuration is missing from the snapshot.\n' >&2
+        exit 1
+    fi
+    if [[ "$had_qt6ct_config" == '1' && ! -f "$STATE_DIR/qt6ct/qt6ct.conf" ]]; then
+        printf 'Error: previous qt6ct configuration is missing from the snapshot.\n' >&2
+        exit 1
+    fi
     printf 'Rollback snapshot is complete: %s\n' "$STATE_DIR"
     exit 0
 fi
@@ -73,6 +95,7 @@ while IFS= read -r line; do
     value=${line#*=}
     case "$key" in
         gtk_theme) gsettings set org.gnome.desktop.interface gtk-theme "$value" ;;
+        icon_theme) gsettings set org.gnome.desktop.interface icon-theme "$value" ;;
         color_scheme) gsettings set org.gnome.desktop.interface color-scheme "$value" ;;
         shell_theme)
             if gsettings writable org.gnome.shell.extensions.user-theme name >/dev/null 2>&1; then
@@ -140,11 +163,46 @@ if [[ "$had_decoration_plugin" != '-1' ]]; then
     fi
 fi
 
+if [[ "$had_icon_theme" != '-1' ]]; then
+    rm -rf -- "$ICON_THEME_TARGET" "$LEGACY_ICON_THEME_TARGET"
+    if [[ "$had_icon_theme" == '1' ]]; then
+        snapshot_dir="$STATE_DIR/icons/Aura-Icons"
+        restore_target="$ICON_THEME_TARGET"
+        if [[ ! -d "$snapshot_dir" && -d "$STATE_DIR/icons/Colloid-Aura" ]]; then
+            snapshot_dir="$STATE_DIR/icons/Colloid-Aura"
+            restore_target="$LEGACY_ICON_THEME_TARGET"
+        fi
+        mkdir -p "$(dirname -- "$restore_target")"
+        cp -a "$snapshot_dir" "$restore_target"
+    fi
+fi
+
+restore_qt_config() {
+    local name="$1"
+    local path="$2"
+    local snapshot_state="$3"
+
+    if [[ "$snapshot_state" != '-1' ]]; then
+        if [[ "$snapshot_state" == '1' ]]; then
+            mkdir -p "$(dirname -- "$path")"
+            cp -a "$STATE_DIR/$name/$name.conf" "$path"
+        else
+            rm -f -- "$path"
+        fi
+    fi
+}
+
+restore_qt_config qt5ct "$QT5CT_CONFIG" "$had_qt5ct_config"
+restore_qt_config qt6ct "$QT6CT_CONFIG" "$had_qt6ct_config"
+
 if [[ "$had_kvantum_theme" == '-1' || "$had_kvantum_config" == '-1' ]]; then
     printf 'Skipped Kvantum restoration because the older snapshot has no Kvantum state.\n'
 fi
 if [[ "$had_decoration_plugin" == '-1' ]]; then
     printf 'Skipped Wayland decoration restoration because the older snapshot has no plugin state.\n'
+fi
+if [[ "$had_icon_theme" == '-1' || "$had_qt5ct_config" == '-1' || "$had_qt6ct_config" == '-1' ]]; then
+    printf 'Skipped icon theme or Qt icon configuration restoration because the older snapshot has incomplete icon state.\n'
 fi
 
 rm -rf -- "$STATE_DIR"

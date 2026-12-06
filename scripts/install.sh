@@ -9,17 +9,20 @@ LIBADWAITA_TARGET="$CONFIG_DIR/gtk.css"
 LIBADWAITA_ASSETS_TARGET="$CONFIG_DIR/aura-assets"
 KVANTUM_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/Kvantum"
 KVANTUM_TARGET="$KVANTUM_DIR/Aura"
+ICON_THEME_TARGET="${XDG_DATA_HOME:-$HOME/.local/share}/icons/Aura-Icons"
 DECORATION_PLUGIN_DIR="${AURA_QT_PLUGIN_DIR:-$HOME/.local/lib/qt6/plugins}/wayland-decoration-client"
 DECORATION_PLUGIN_TARGET="$DECORATION_PLUGIN_DIR/libaura.so"
 with_libadwaita=0
 with_kvantum=0
+with_icons=0
 
 for arg in "$@"; do
     case "$arg" in
         --libadwaita) with_libadwaita=1 ;;
         --kvantum) with_kvantum=1 ;;
+        --icons) with_icons=1 ;;
         *)
-            printf 'Usage: %s [--libadwaita] [--kvantum]\n' "$0" >&2
+            printf 'Usage: %s [--libadwaita] [--kvantum] [--icons]\n' "$0" >&2
             exit 2
             ;;
     esac
@@ -42,6 +45,11 @@ fi
 
 if [[ "$with_kvantum" == '1' && ! -f "$ROOT_DIR/dist/QAuraDecorations/wayland-decoration-client/libaura.so" ]]; then
     printf 'Error: Aura Wayland decoration build output is missing. Run scripts/build-decorations.sh first.\n' >&2
+    exit 1
+fi
+
+if [[ "$with_icons" == '1' && ! -f "$ROOT_DIR/dist/icons/Aura-Icons/index.theme" ]]; then
+    printf 'Error: Aura-Icons build output is missing. Run scripts/build.sh first.\n' >&2
     exit 1
 fi
 
@@ -70,8 +78,24 @@ if [[ "$with_kvantum" == '1' ]]; then
     printf 'Installed %s\n' "$DECORATION_PLUGIN_TARGET"
 fi
 
+if [[ "$with_icons" == '1' ]]; then
+    rm -rf -- "$ICON_THEME_TARGET"
+    mkdir -p "$ICON_THEME_TARGET"
+    cp -a "$ROOT_DIR/dist/icons/Aura-Icons/." "$ICON_THEME_TARGET/"
+    printf 'Installed %s\n' "$ICON_THEME_TARGET"
+fi
+
+apply_args=()
 if [[ "$with_kvantum" == '1' ]]; then
-    printf 'Run scripts/apply.sh --kvantum to select Aura for GTK, GNOME Shell, and Kvantum.\n'
+    apply_args+=(--kvantum)
+fi
+if [[ "$with_icons" == '1' ]]; then
+    apply_args+=(--icons)
+fi
+if [[ ${#apply_args[@]} -gt 0 ]]; then
+    printf 'Run scripts/apply.sh'
+    printf ' %s' "${apply_args[@]}"
+    printf ' to select the installed optional themes in addition to GTK and GNOME Shell.\n'
 else
     printf 'Run scripts/apply.sh to select Aura for GTK and GNOME Shell.\n'
 fi

@@ -1,0 +1,57 @@
+Aura-Icons icon theme
+
+Aura-Icons combines resources from two upstream icon themes. The original
+upstream copyrights and licenses remain with their respective authors.
+
+Colloid source
+--------------
+
+The actions/ and status/ resources, their high-DPI links, and the base KDE
+icon-theme metadata are derived from the Colloid icon theme by Vince Liuice
+and the Colloid contributors.
+
+Upstream project:
+https://github.com/vinceliuice/Colloid-icon-theme
+
+Pinned upstream source revision:
+ceac6608ecd0e40025cbc2ebbd32bf0e0f4ebc6a
+
+Colloid is distributed under the GNU General Public License, version 3. The
+corresponding license text is in COPYING.Colloid. These derived resources
+remain under that license.
+
+Yaru source
+-----------
+
+The applications, places, MIME types, devices, categories, emblems, and any
+unindexed resources required by their symbolic links are derived from Yaru by
+Canonical Ltd., Sam Hewitt, and the Yaru contributors.
+
+Upstream project:
+https://github.com/ubuntu/yaru
+
+Source version:
+26.04.5.1ubuntu
+
+Yaru icon assets are distributed under CC-BY-SA-4.0 unless otherwise noted in
+the detailed upstream copyright record. See COPYRIGHT.Yaru for the complete
+copyright and license notices. Yaru-derived resources retain their respective
+upstream licenses.
+
+Aura adaptation by GNOME Aura Theme contributors
+------------------------------------------------
+
+- Combined Yaru application and file-manager artwork with Colloid action and
+  status icons.
+- Preserved Yaru application brand colors and Colloid geometry, including the
+  Colloid prohibition-sign dialog-cancel icon.
+- Recolored Yaru folder PNG resources from the #da5b2a color family to the
+  #a277ff Aura color family while retaining shading, highlights, and emblems.
+- Recolored the Yaru filemanager-app.png tab to #a277ff while preserving the
+  original gray body, handle, shading, and highlights.
+- Changed Colloid dark foreground icons from #dedede to #edecee.
+- Changed Colloid semantic highlight, success, error, and warning colors to
+  the Aura palette.
+- Disabled KDE color-scheme following so the Aura palette remains stable.
+- Included the resources required by internal symbolic links and removed
+  unrelated upstream resources from the icon lookup directories.

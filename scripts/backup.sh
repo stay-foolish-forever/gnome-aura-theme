@@ -5,6 +5,10 @@ STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/gnome-aura-theme"
 THEME_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/themes/Aura"
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-4.0"
 KVANTUM_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/Kvantum"
+ICON_THEME_TARGET="${XDG_DATA_HOME:-$HOME/.local/share}/icons/Aura-Icons"
+LEGACY_ICON_THEME_TARGET="${XDG_DATA_HOME:-$HOME/.local/share}/icons/Colloid-Aura"
+QT5CT_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/qt5ct/qt5ct.conf"
+QT6CT_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/qt6ct/qt6ct.conf"
 DECORATION_PLUGIN_TARGET="${AURA_QT_PLUGIN_DIR:-$HOME/.local/lib/qt6/plugins}/wayland-decoration-client/libaura.so"
 USER_THEME_UUID='user-theme@gnome-shell-extensions.gcampax.github.com'
 
@@ -42,9 +46,46 @@ snapshot_decorations() {
     fi
 }
 
+snapshot_icons() {
+    if ! grep -q '^had_icon_theme=' "$STATE_DIR/files.conf"; then
+        if [[ -d "$ICON_THEME_TARGET" ]]; then
+            mkdir -p "$STATE_DIR/icons"
+            cp -a "$ICON_THEME_TARGET" "$STATE_DIR/icons/Aura-Icons"
+            printf 'had_icon_theme=1\n' >> "$STATE_DIR/files.conf"
+        elif [[ -d "$LEGACY_ICON_THEME_TARGET" ]]; then
+            mkdir -p "$STATE_DIR/icons"
+            cp -a "$LEGACY_ICON_THEME_TARGET" "$STATE_DIR/icons/Colloid-Aura"
+            printf 'had_icon_theme=1\n' >> "$STATE_DIR/files.conf"
+        else
+            printf 'had_icon_theme=0\n' >> "$STATE_DIR/files.conf"
+        fi
+    fi
+}
+
+snapshot_qt_config() {
+    local name="$1"
+    local path="$2"
+
+    if ! grep -q "^had_${name}_config=" "$STATE_DIR/files.conf"; then
+        if [[ -e "$path" || -L "$path" ]]; then
+            mkdir -p "$STATE_DIR/$name"
+            cp -a "$path" "$STATE_DIR/$name/$name.conf"
+            printf 'had_%s_config=1\n' "$name" >> "$STATE_DIR/files.conf"
+        else
+            printf 'had_%s_config=0\n' "$name" >> "$STATE_DIR/files.conf"
+        fi
+    fi
+}
+
 if [[ -f "$STATE_DIR/manifest.conf" ]]; then
     snapshot_kvantum
     snapshot_decorations
+    snapshot_icons
+    snapshot_qt_config qt5ct "$QT5CT_CONFIG"
+    snapshot_qt_config qt6ct "$QT6CT_CONFIG"
+    if ! grep -q '^icon_theme=' "$STATE_DIR/settings.conf"; then
+        printf 'icon_theme=%s\n' "$(gsettings get org.gnome.desktop.interface icon-theme)" >> "$STATE_DIR/settings.conf"
+    fi
     printf 'Rollback snapshot already exists: %s\n' "$STATE_DIR"
     exit 0
 fi
@@ -79,6 +120,9 @@ fi
 
 snapshot_kvantum
 snapshot_decorations
+snapshot_icons
+snapshot_qt_config qt5ct "$QT5CT_CONFIG"
+snapshot_qt_config qt6ct "$QT6CT_CONFIG"
 
 user_theme_enabled=$(python3 - "$USER_THEME_UUID" "$(gsettings get org.gnome.shell enabled-extensions)" <<'PY'
 import ast
@@ -91,6 +135,7 @@ printf 'user_theme_enabled=%s\n' "$user_theme_enabled" >> "$STATE_DIR/files.conf
 
 {
     printf 'gtk_theme=%s\n' "$(gsettings get org.gnome.desktop.interface gtk-theme)"
+    printf 'icon_theme=%s\n' "$(gsettings get org.gnome.desktop.interface icon-theme)"
     printf 'color_scheme=%s\n' "$(gsettings get org.gnome.desktop.interface color-scheme)"
     if gsettings writable org.gnome.shell.extensions.user-theme name >/dev/null 2>&1; then
         printf 'shell_theme=%s\n' "$(gsettings get org.gnome.shell.extensions.user-theme name)"

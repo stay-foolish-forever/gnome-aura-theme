@@ -2,7 +2,7 @@
 
 ## Standalone theme
 
-Aura is a self-contained GNOME Shell, GTK, and Kvantum theme. Its GNOME/GTK
+Aura is a self-contained GNOME Shell, GTK, Kvantum, and icon theme. Its GNOME/GTK
 geometry and widget styling are derived from Yaru 26.04.5.1ubuntu, while its
 colors and recolored assets use the Aura palette. The Yaru-derived sources are
 maintained directly as Aura stylesheets, not imported or overlaid at build
@@ -22,6 +22,12 @@ libadwaita otherwise retains its native layout.
 The Kvantum target contains a complete `.kvconfig` and matching SVG atlas. It
 covers Qt Widgets states without depending on a system Kvantum theme. It does
 not install KDE color schemes, Plasma or KWin themes, or Qt Quick/QML styles.
+The Aura-Icons target combines Yaru applications, places, MIME types, devices,
+categories, and emblems with Colloid actions and status resources. It preserves
+Yaru application brand colors and Colloid geometry, recolors Yaru folders to
+Aura purple, and uses Aura semantic colors for actions and status. Resources
+needed only by internal symbolic links remain unindexed. Its fixed palette
+does not follow KDE color schemes.
 QAuraDecorations covers native Qt 6 Wayland title bars and frames rather than
 Mutter's server-side decorations. It does not target Qt 5, X11/XWayland, or
 Flatpak runtimes.
@@ -40,6 +46,8 @@ src/
 ├── COPYING.Kvantum
 ├── COPYRIGHT.QAuraDecorations
 ├── COPYING.QAuraDecorations
+├── COPYRIGHT.Colloid
+├── COPYING.Colloid
 ├── wayland-decorations/
 │   ├── CMakeLists.txt
 │   └── aura/
@@ -59,9 +67,18 @@ src/
     │   └── assets/
     ├── libadwaita/
     │   └── gtk.css
-    └── kvantum/
-        ├── Aura.kvconfig
-        └── Aura.svg
+    ├── kvantum/
+    │   ├── Aura.kvconfig
+    │   └── Aura.svg
+    └── icons/
+        ├── index.theme
+        ├── actions/          # Colloid actions and symbolic links
+        ├── status/           # Colloid status and symbolic links
+        ├── 16x16/            # Yaru applications, places, and related assets
+        ├── 24x24/
+        ├── 256x256/
+        ├── ...               # Other fixed sizes and @2x variants
+        └── scalable/         # Yaru scalable applications and places
 ```
 
 The stylesheets are plain CSS rather than SCSS. GTK 3 uses GTK-specific
@@ -75,12 +92,16 @@ retain their upstream licenses. `COPYRIGHT.Kvantum` and `COPYING.Kvantum`
 similarly preserve the notices and GPL-3.0+ terms for Kvantum-derived files.
 `COPYRIGHT.QAuraDecorations` and `COPYING.QAuraDecorations` preserve the Qt
 notices and LGPL-3.0-only terms for the decoration plugin.
+`COPYRIGHT.Colloid` records both upstream sources and the Aura hybrid
+modifications; `COPYING.Colloid` preserves the Colloid GPL-3.0 terms, while
+`COPYRIGHT.Yaru` is also included in the icon build for the Yaru resources.
 
 ## Build
 
 `scripts/build.sh` uses only standard file operations. It recreates `dist/Aura`,
-`dist/libadwaita`, and `dist/Kvantum/Aura`, copies the standalone targets and
-their required assets, and adds theme metadata and copyright notices. It
+`dist/libadwaita`, `dist/Kvantum/Aura`, and `dist/icons/Aura-Icons`, copies
+the standalone targets and their required assets, and adds theme metadata and
+copyright notices. It
 neither reads installed themes nor requires Sass or Kvantum at build time.
 `scripts/build-decorations.sh` separately configures and compiles the Qt 6
 plugin with CMake, then installs it into `dist/QAuraDecorations`. The top-level
@@ -109,6 +130,13 @@ dist/
 │       ├── Aura.svg
 │       ├── COPYRIGHT.Kvantum
 │       └── COPYING.Kvantum
+├── icons/
+│   └── Aura-Icons/
+│       ├── index.theme
+│       ├── actions/, status/, fixed-size/, scalable/
+│       ├── COPYRIGHT.Colloid
+│       ├── COPYING.Colloid
+│       └── COPYRIGHT.Yaru
 └── QAuraDecorations/
     ├── wayland-decoration-client/
     │   └── libaura.so
@@ -122,9 +150,12 @@ The installer copies `dist/Aura` to `~/.local/share/themes/Aura`. With the
 explicit `--libadwaita` option, it also installs the color-only `gtk.css` under
 `~/.config/gtk-4.0/`. With `--kvantum`, it installs the theme under
 `~/.config/Kvantum/Aura/` and the decoration plugin under
-`~/.local/lib/qt6/plugins/wayland-decoration-client/`. The options may be
-combined. Installation and activation remain separate.
+`~/.local/lib/qt6/plugins/wayland-decoration-client/`. With `--icons`, it
+installs `dist/icons/Aura-Icons` under `~/.local/share/icons/Aura-Icons`.
+The options may be combined. Installation and activation remain separate.
 
+`scripts/apply.sh --icons` selects Aura-Icons in GNOME and sets only
+`icon_theme` in qt5ct/qt6ct, preserving their other settings.
 `scripts/apply.sh --kvantum` applies the GNOME settings and selects Aura in
 `~/.config/Kvantum/kvantum.kvconfig`, preserving unrelated Kvantum settings.
 Selecting the Qt Application Style remains the responsibility of the active Qt
@@ -135,8 +166,9 @@ plugin directory included in `QT_PLUGIN_PATH`. The qt6ct Application Style is
 with qt6ct.
 
 Before the first installation change, a snapshot of previous settings and
-configuration, including the Kvantum theme and selection and the decoration
-plugin, is stored in `~/.local/state/gnome-aura-theme/`. `rollback.sh` restores
-that snapshot.
+configuration, including the Kvantum theme and selection, icon theme, GNOME
+icon selection, qt5ct/qt6ct icon configuration, and the decoration plugin, is
+stored in `~/.local/state/gnome-aura-theme/`. `rollback.sh` restores that
+snapshot.
 GTK/libadwaita and Qt applications and GNOME Shell may require a restart or
 re-login to refresh the theme.

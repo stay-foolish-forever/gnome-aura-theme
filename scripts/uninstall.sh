@@ -8,17 +8,20 @@ LIBADWAITA_TARGET="$CONFIG_DIR/gtk.css"
 LIBADWAITA_ASSETS_TARGET="$CONFIG_DIR/aura-assets"
 KVANTUM_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/Kvantum"
 KVANTUM_TARGET="$KVANTUM_DIR/Aura"
+ICON_THEME_TARGET="${XDG_DATA_HOME:-$HOME/.local/share}/icons/Aura-Icons"
 DECORATION_PLUGIN_DIR="${AURA_QT_PLUGIN_DIR:-$HOME/.local/lib/qt6/plugins}/wayland-decoration-client"
 DECORATION_PLUGIN_TARGET="$DECORATION_PLUGIN_DIR/libaura.so"
 with_libadwaita=0
 with_kvantum=0
+with_icons=0
 
 for arg in "$@"; do
     case "$arg" in
         --libadwaita) with_libadwaita=1 ;;
         --kvantum) with_kvantum=1 ;;
+        --icons) with_icons=1 ;;
         *)
-            printf 'Usage: %s [--libadwaita] [--kvantum]\n' "$0" >&2
+            printf 'Usage: %s [--libadwaita] [--kvantum] [--icons]\n' "$0" >&2
             exit 2
             ;;
     esac
@@ -58,8 +61,21 @@ if [[ "$with_kvantum" == '1' && -f "$DECORATION_PLUGIN_TARGET" ]]; then
     fi
 fi
 
+if [[ "$with_icons" == '1' && -d "$ICON_THEME_TARGET" ]]; then
+    if [[ -f "$ROOT_DIR/dist/icons/Aura-Icons/index.theme" ]] \
+        && diff -qr "$ROOT_DIR/dist/icons/Aura-Icons" "$ICON_THEME_TARGET" >/dev/null; then
+        rm -rf -- "$ICON_THEME_TARGET"
+        printf 'Removed %s\n' "$ICON_THEME_TARGET"
+    else
+        printf 'Skipped modified or unverified %s\n' "$ICON_THEME_TARGET" >&2
+    fi
+fi
+
 if [[ "$with_kvantum" == '1' ]]; then
     printf 'Select another Kvantum theme and Wayland decoration if Aura is still active.\n'
+fi
+if [[ "$with_icons" == '1' ]]; then
+    printf 'Select another icon theme in GNOME and qt5ct/qt6ct if Aura-Icons is still active.\n'
 fi
 printf 'Reset GTK and Shell theme selections in GNOME if Aura is still selected.\n'
 printf 'Use scripts/rollback.sh instead to restore the complete pre-installation state.\n'

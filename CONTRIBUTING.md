@@ -16,13 +16,16 @@ Qt 6 Wayland decoration plugin.
 ./scripts/install.sh
 ./scripts/install.sh --libadwaita
 ./scripts/install.sh --kvantum
+./scripts/install.sh --icons
 ./scripts/apply.sh
 ./scripts/apply.sh --kvantum
+./scripts/apply.sh --icons
 ./scripts/rollback.sh --check
 ./scripts/rollback.sh
 ./scripts/uninstall.sh
 ./scripts/uninstall.sh --libadwaita
 ./scripts/uninstall.sh --kvantum
+./scripts/uninstall.sh --icons
 ```
 
 Equivalent `make` targets, including `make clean`, are available when `make` is
@@ -40,11 +43,13 @@ add Yaru imports, runtime resource dependencies, or build-time copies from
 system themes. Preserve the existing Yaru-derived geometry and layout;
 Aura-specific changes should affect colors and named-color definitions only.
 Apply palette changes consistently to all four GNOME/GTK targets and the
-Kvantum target and QAuraDecorations. Keep Kvantum focused on Qt Widgets and the
-decoration plugin focused on native Qt 6 Wayland frames rather than KDE desktop
-configuration. Preserve the upstream decoration window behavior when changing
-Aura colors or geometry. Browser-specific themes are outside the scope of this
-project.
+Kvantum target, Aura-Icons, and QAuraDecorations. Keep Kvantum focused
+on Qt Widgets and the decoration plugin focused on native Qt 6 Wayland frames
+rather than KDE desktop configuration. Preserve Colloid action and status
+geometry, Yaru application brand colors, and Yaru folder shading when adjusting
+the icon palette. Preserve the upstream decoration window behavior when
+changing Aura colors or geometry.
+Browser-specific themes are outside the scope of this project.
 
 Do not commit files generated under `dist/` or `release/`.
 
@@ -52,7 +57,9 @@ Before submitting a visual change, test GNOME Shell, a GTK 3 application, a
 GTK 4 application, and a libadwaita application separately. For Kvantum
 changes, also validate the INI configuration and SVG XML and test a Qt Widgets
 application with each available Qt major version; Qt Quick/QML coverage does
-not substitute for this check. For decoration changes, build and test a native
+not substitute for this check. For icon changes, validate every SVG and theme
+symlink, then check GTK and Qt applications, including standard dialog buttons
+and high-DPI rendering. For decoration changes, build and test a native
 Qt 6 Wayland window, including focus, buttons, moving, resizing, maximized and
 tiled states. Record the tested GNOME Shell, Kvantum, and Qt versions with the
 change, and rebuild the plugin after Qt updates because it uses private APIs.
