@@ -372,7 +372,7 @@ void QWaylandAuraDecoration::updateColors(bool isDark)
                  { Foreground, QColor(0xedecee) },
                  { ForegroundInactive, QColor(0x6d6d6d) },
                  { Border, QColor(0x3d375e) },
-                 { BorderInactive, QColor(0x201d2a) },
+                 { BorderInactive, QColor(0x29263c) },
                  { ButtonBackground, QColor(0x29263c) },
                  { ButtonBackgroundInactive, QColor(0x201d2a) },
                  { HoveredButtonBackground, QColor(0x332e49) },
@@ -526,13 +526,6 @@ void QWaylandAuraDecoration::drawButton(Button button, QPainter *painter)
         renderButtonIcon(iconFromButtonAndState(button, maximized), painter, adjustedBtnRect);
 }
 
-static QColor makeTransparent(const QColor &color, qreal level)
-{
-    QColor transparentColor = color;
-    transparentColor.setAlphaF(level);
-    return transparentColor;
-}
-
 QColor QWaylandAuraDecoration::color(ColorType type, Button button)
 {
     const bool active = waylandWindow()->windowStates() & Qt::WindowActive;
@@ -546,7 +539,7 @@ QColor QWaylandAuraDecoration::color(ColorType type, Button button)
         return active ? m_colors[Foreground] : m_colors[ForegroundInactive];
     case Border:
     case BorderInactive:
-        return active ? makeTransparent(m_colors[Border], 0.5) : makeTransparent(m_colors[BorderInactive], 0.5);
+        return active ? m_colors[Border] : m_colors[BorderInactive];
     case ButtonBackground:
     case ButtonBackgroundInactive:
     case HoveredButtonBackground: {

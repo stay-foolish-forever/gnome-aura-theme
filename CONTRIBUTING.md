@@ -41,8 +41,9 @@ have not reviewed.
 ## Source conventions
 
 The Shell and GTK targets under `src/main/` are complete standalone stylesheets
-with local assets. The libadwaita user stylesheet must remain color-only. Do not
-add Yaru imports, runtime resource dependencies, or build-time copies from
+with local assets. The libadwaita user stylesheet must remain limited to colors
+and window corner/border overrides. Do not add Yaru imports, runtime resource
+dependencies, or build-time copies from
 system themes. Preserve the existing Yaru-derived geometry and layout;
 Aura-specific changes should affect colors and named-color definitions only.
 Apply palette changes consistently to all four GNOME/GTK targets, the GDM

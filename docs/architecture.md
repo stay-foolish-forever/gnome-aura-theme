@@ -9,15 +9,17 @@ maintained directly as Aura stylesheets, not imported or overlaid at build
 time. The Kvantum configuration and SVG element atlas are derived from
 KvGnomeDark and adapted to Aura's palette and control metrics. The Qt 6
 Wayland decoration plugin is derived from Qt's Adwaita decoration and applies
-Aura colors and 8px top-frame corners to client-side title bars and frames. It
-does not clip application content to round the bottom corners.
+Aura colors, opaque 1px active/inactive borders, and 8px top-frame corners to
+client-side title bars and frames. It does not clip application content to
+round the bottom corners.
 
 Each desktop theme target owns a complete CSS file and all resources referenced
 by that file. GTK uses relative `assets/` paths, and GNOME Shell resource URLs
 have been rewritten to local paths. The optional libadwaita user stylesheet is
-the exception: it contains named colors, color variables, and an 8px window
-corner radius override, with no other geometry, widget rules, or assets, so
-libadwaita otherwise retains its native layout. The GDM target compiles the
+the exception: it contains named colors, color variables, an 8px window corner
+radius override, and 1px active/inactive window border overrides, with no other
+geometry, widget rules, or assets, so libadwaita otherwise retains its native
+layout. The GDM target compiles the
 same complete Shell stylesheet and assets into a GResource, exposing both
 `gnome-shell.css` and the `gdm.css` name used by the login screen. The GDM
 stylesheet appends login-specific overrides that use an 8px radius for user and
@@ -163,7 +165,7 @@ dist/
 ## Installation
 
 The installer copies `dist/Aura` to `~/.local/share/themes/Aura`. With the
-explicit `--libadwaita` option, it also installs the color-only `gtk.css` under
+explicit `--libadwaita` option, it also installs the libadwaita `gtk.css` under
 `~/.config/gtk-4.0/`. With `--kvantum`, it installs the theme under
 `~/.config/Kvantum/Aura/` and the decoration plugin under
 `~/.local/lib/qt6/plugins/wayland-decoration-client/`. With `--icons`, it

@@ -3902,13 +3902,15 @@ colorchooser .popover.osd {
  * Window Decorations *
  *********************/
 window {
-  border-width: 0px; }
+  border: 1px solid #3d375e; }
+  window:backdrop {
+    border-color: #29263c; }
   window.csd {
-    box-shadow: 0 3px 9px 1px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 0, 0, 0.75);
+    box-shadow: 0 3px 9px 1px rgba(0, 0, 0, 0.5);
     margin: 0px;
     border-radius: 8px; }
     window.csd:backdrop {
-      box-shadow: 0 3px 9px 1px transparent, 0 2px 6px 2px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 3px 9px 1px transparent, 0 2px 6px 2px rgba(0, 0, 0, 0.2);
       transition: 200ms ease-out; }
     window.csd.popup {
       border-radius: 8px;
@@ -3919,25 +3921,29 @@ window {
   window.solid-csd {
     margin: 0;
     padding: 4px;
-    border: solid 1px #100f16;
+    border: solid 1px #3d375e;
     border-radius: 0;
     box-shadow: inset 0 0 0 4px #100f16, inset 0 0 0 3px #1c1a25, inset 0 1px rgba(237, 236, 238, 0.07); }
     window.solid-csd:backdrop {
+      border-color: #29263c;
       box-shadow: inset 0 0 0 4px #100f16, inset 0 0 0 3px #201d2a, inset 0 1px rgba(237, 236, 238, 0.07); }
   window.maximized, window.fullscreen {
+    border-width: 0;
     border-radius: 0;
     box-shadow: none; }
   window.tiled, window.tiled-top, window.tiled-left, window.tiled-right, window.tiled-bottom {
     border-radius: 0;
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.75), 0 0 0 20px transparent; }
+    box-shadow: 0 0 0 20px transparent; }
     window.tiled:backdrop, window.tiled-top:backdrop, window.tiled-left:backdrop, window.tiled-right:backdrop, window.tiled-bottom:backdrop {
-      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.75), 0 0 0 20px transparent; }
+      box-shadow: 0 0 0 20px transparent; }
   window.popup {
+    border-width: 0;
     box-shadow: none; }
   window.ssd {
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.75); }
+    box-shadow: none; }
 
 tooltip.csd {
+  border-width: 0;
   border-radius: 5px;
   box-shadow: none; }
 

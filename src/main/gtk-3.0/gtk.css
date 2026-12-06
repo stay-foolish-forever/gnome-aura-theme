@@ -4509,33 +4509,37 @@ colorchooser .popover.osd {
  * Window Decorations *
  *********************/
 decoration {
+  border: 1px solid #3d375e;
   border-radius: 8px;
-  border-width: 0px;
-  box-shadow: 0 3px 9px 1px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 3px 9px 1px rgba(0, 0, 0, 0.5);
   margin: 10px; }
   decoration:backdrop {
-    box-shadow: 0 3px 9px 1px transparent, 0 2px 6px 2px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(0, 0, 0, 0.75);
+    border-color: #29263c;
+    box-shadow: 0 3px 9px 1px transparent, 0 2px 6px 2px rgba(0, 0, 0, 0.2);
     transition: 200ms ease-out; }
   .maximized decoration, .fullscreen decoration {
+    border-width: 0;
     border-radius: 0;
     box-shadow: none; }
   .tiled decoration, .tiled-top decoration, .tiled-right decoration, .tiled-bottom decoration, .tiled-left decoration {
     border-radius: 0;
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.75), 0 0 0 20px transparent; }
+    box-shadow: 0 0 0 20px transparent; }
     .tiled decoration:backdrop, .tiled-top decoration:backdrop, .tiled-right decoration:backdrop, .tiled-bottom decoration:backdrop, .tiled-left decoration:backdrop {
-      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.75), 0 0 0 20px transparent; }
+      box-shadow: 0 0 0 20px transparent; }
   .popup decoration {
+    border-width: 0;
     box-shadow: none; }
   .ssd decoration {
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.75); }
+    box-shadow: none; }
   .ssd decoration:backdrop {
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.75); }
+    box-shadow: none; }
   .ssd.maximized decoration, .ssd.maximized decoration:backdrop {
     box-shadow: none; }
   .csd.popup decoration {
     border-radius: 8px;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(0, 0, 0, 0.65); }
   tooltip.csd decoration {
+    border-width: 0;
     border-radius: 8px;
     box-shadow: none; }
   messagedialog.csd decoration {
@@ -4545,10 +4549,11 @@ decoration {
     margin: 0;
     padding: 4px;
     background-color: #15141b;
-    border: solid 1px #15141b;
+    border: solid 1px #3d375e;
     border-radius: 0;
     box-shadow: inset 0 0 0 3px #1c1a25, inset 0 1px rgba(237, 236, 238, 0.07); }
     .solid-csd decoration:backdrop {
+      border-color: #29263c;
       box-shadow: inset 0 0 0 3px #201d2a, inset 0 1px rgba(237, 236, 238, 0.07); }
 
 button.titlebutton {

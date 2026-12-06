@@ -154,6 +154,21 @@
   --border-color: rgba(237, 236, 238, 0.09);
 }
 
+window {
+  border: 1px solid #3d375e;
+}
+
+window:backdrop {
+  border-color: #29263c;
+}
+
+window.popup,
+window.maximized,
+window.fullscreen,
+tooltip.csd {
+  border-width: 0;
+}
+
 window.csd.tiled,
 window.csd.tiled-top,
 window.csd.tiled-left,

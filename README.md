@@ -36,8 +36,8 @@ requires Yaru to be installed.
 
 - Standalone GNOME Shell styling with Yaru geometry and Aura colors
 - A compiled GDM resource using the same Aura login and authentication styling
-- Standalone GTK 3 and GTK 4 stylesheets with Yaru geometry and Aura colors
-- libadwaita named colors and an 8px window corner radius, without other custom widget sizing or layout
+- Standalone GTK 3 and GTK 4 stylesheets with Yaru geometry, Aura colors, and 1px active/inactive window borders
+- libadwaita named colors, an 8px window corner radius, and matching window borders, without other custom widget sizing or layout
 - Locally bundled, recolored SVG and PNG assets
 - Kvantum colors, widget geometry, and interaction states derived from the
   GNOME-like KvGnomeDark theme and adapted to Aura
@@ -133,8 +133,8 @@ Equivalent `make` targets are available when `make` is installed.
 Building writes only to `dist/`; it does not install or activate the theme.
 The `install.sh` targets operate only in the current user's directories. The
 libadwaita target additionally replaces `~/.config/gtk-4.0/gtk.css` with Aura
-named colors and an 8px window corner radius, leaving libadwaita's other
-geometry and widget styling untouched. GDM has a separate system-level
+named colors, an 8px window corner radius, and 1px active/inactive window
+borders, leaving libadwaita's other geometry and widget styling untouched. GDM has a separate system-level
 installer described below.
 
 Before the first user-level installation change, `backup.sh` records the previous GTK and
@@ -250,8 +250,9 @@ Using `environment.d` makes the variables available to GNOME-launched apps,
 including sessions that do not read `~/.profile`. Log out and back in after
 changing this file, then restart Qt applications. The scripts do not edit or
 roll back environment changes in `~/.profile` or `~/.config/environment.d/`.
-The decoration provides Aura title-bar colors, button states, 8px top-frame
-corners, and the upstream moving, resizing, and window-button behavior. Bottom
+The decoration provides Aura title-bar colors, button states, opaque 1px
+active/inactive borders, 8px top-frame corners, and the upstream moving,
+resizing, and window-button behavior. Bottom
 corners remain square because the plugin does not clip application content. It
 is currently limited to native Qt 6 Wayland clients; Qt 5, X11/XWayland, and
 Flatpak runtimes are outside this target. Qt private interfaces tie the plugin
