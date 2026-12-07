@@ -4511,7 +4511,7 @@ colorchooser .popover.osd {
  *********************/
 decoration {
   border: 1px solid #3d375e;
-  border-radius: 8px;
+  border-radius: 8px 8px 0 0;
   box-shadow: 0 3px 9px 1px rgba(0, 0, 0, 0.5);
   margin: 10px; }
   decoration:backdrop {
